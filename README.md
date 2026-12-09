@@ -7,6 +7,8 @@ A platform for hiring **verified home-care and domestic workers** in Pakistan: n
 
 <img src="design/screenshots/mkt-home.png" alt="Design prototype home page: 'Hire home care and home staff you can actually trust', with verified, interviewed and rated trust points and healthcare and home-staff categories" width="900">
 
+**Scope:** the 2023 report defines what this rebuild delivers. Every feature, use case and screen in it is kept and improved; see the [alignment map](docs/FYP_ALIGNMENT.md).
+
 ## The problem
 
 Families looking after elderly, ill or young relatives hire through word of mouth or agencies. Credentials are hard to check, and there is little visibility once someone starts work. Skilled care workers, meanwhile, have no trusted way to show their qualifications and find steady work.
@@ -82,7 +84,7 @@ The suite builds a fresh database, applies every migration and the seed data, an
 | Monitoring of workers | Proposed: live phone camera, GPS route tracking | Phase 2 only, opt-in per booking, all-party consent, 30-day retention |
 | Tests / CI | Default CRA test | pytest against Postgres 17; GitHub Actions |
 
-Full history: [docs/ORIGINAL_PROJECT.md](docs/ORIGINAL_PROJECT.md). Reconstruction decisions and known gaps: [docs/RECONSTRUCTION_LOG.md](docs/RECONSTRUCTION_LOG.md).
+Full history: [docs/ORIGINAL_PROJECT.md](docs/ORIGINAL_PROJECT.md). Item-by-item mapping to the report: [docs/FYP_ALIGNMENT.md](docs/FYP_ALIGNMENT.md). Reconstruction decisions and known gaps: [docs/RECONSTRUCTION_LOG.md](docs/RECONSTRUCTION_LOG.md).
 
 ## For AI coding agents
 

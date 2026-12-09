@@ -89,6 +89,7 @@ The 2023 design included optional live surveillance of workers during shifts, se
 
 | Need | Go to |
 | --- | --- |
+| What the 2023 report asked for, and how each item is delivered | [FYP_ALIGNMENT.md](FYP_ALIGNMENT.md) |
 | Run the tests | [SETUP.md](SETUP.md) |
 | Deploy | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Build the app next | [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) |
