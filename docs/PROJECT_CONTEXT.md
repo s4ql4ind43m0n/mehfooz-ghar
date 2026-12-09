@@ -32,10 +32,10 @@ Rules: [product/business-rules.md](product/business-rules.md). Requirements and 
 | Product strategy, requirements, business rules | Written (July 2026) |
 | Architecture and ADRs | Written ([architecture/](architecture/)) |
 | Database schema, ERD, data dictionary | Written ([system-design/](system-design/)) |
-| Database migrations + row-level security + auth hook | **Implemented and tested** (56 tests) |
+| Database migrations + row-level security + auth hook | **Implemented and tested** (62 tests) |
 | Design system, screen specs, clickable prototype | Written ([design/](../design/)); prototype is static HTML |
-| Next.js app: slices 1–4 (auth, catalogue, directory, profiles, booking, reviews, applications, HR review) | **Built** in `web/`; unit-tested, builds, and checked end to end in a browser against local Supabase |
-| Admin tools, notifications, Edge Functions | **Not built**; see [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) |
+| Next.js app: slices 1–4 (auth, catalogue, directory, profiles, booking, reviews, applications, HR review, admin tools) | **Built** in `web/`; unit-tested, builds, and checked end to end in a browser against local Supabase |
+| Disputes, notifications, payments, Edge Functions | **Not built**; see [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) |
 | Deployment | Not deployed |
 
 Never describe anything in the "Not built" rows as working.

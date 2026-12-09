@@ -36,7 +36,7 @@ Demo data (`supabase/demo/load.sh`) is entirely synthetic and only runs against 
 - 16 published workers, at least one per service, with reviews;
 - worker applications in every state (new, in review, approved, rejected) with checks and sample document images marked "SAMPLE";
 - bookings in every status;
-- a demo HR account, `demo.hr@example.test`.
+- a demo HR account, `demo.hr@example.test` (id `00000000-0000-4000-8000-0000000000d1`), and a demo admin, `demo.admin@example.test` (id `00000000-0000-4000-8000-0000000000a1`).
 
 Demo accounts have no password; set one with the admin API below.
 

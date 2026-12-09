@@ -34,10 +34,10 @@ Families looking after elderly, ill or young relatives hire through word of mout
 | Product requirements, business rules, market research | Written: [docs/product/](docs/product/), [docs/requirements.md](docs/requirements.md) |
 | Architecture and 12 ADRs | Written: [docs/architecture/](docs/architecture/) |
 | Database: 30 tables, 2 public views, enums, audit trigger | **Implemented**: [supabase/migrations/](supabase/migrations/) |
-| Row-level security, role-claim hook, guarded booking and review functions | **Implemented and tested**: 35 tests in [tests/db/](tests/db/) |
+| Row-level security, role-claim hook, guarded booking and review functions | **Implemented and tested**: 62 tests in [tests/db/](tests/db/) |
 | Design system, screen specs, 23-screen prototype | Written: [design/](design/) |
-| Web app: catalogue, worker directory, profiles, sign-up and log-in, booking, worker accept/start/complete, cancellation, reviews, worker applications with document upload, HR review and activation | **Built**: [web/](web/); typecheck, lint, 25 unit tests and a production build pass; checked end to end in a browser against the local Supabase stack (sign-up, log-in, role routing, directory, profiles, a full booking from request to review, cancellation, an application from submission to a published worker) |
-| Admin tools, notifications, Edge Functions, deployment | Not built yet: [ROADMAP.md](ROADMAP.md) |
+| Web app: catalogue, worker directory, profiles, sign-up and log-in, booking, worker accept/start/complete, cancellation, reviews, worker applications with document upload, HR review and activation, admin tools (worker suspension, review moderation, service on/off, staff roles, audit log) | **Built**: [web/](web/); typecheck, lint, 25 unit tests and a production build pass; checked end to end in a browser against the local Supabase stack (sign-up, log-in, role routing, directory, profiles, a full booking from request to review, cancellation, an application from submission to a published worker, each admin action) |
+| Disputes, notifications, payments, Edge Functions, deployment | Not built yet: [ROADMAP.md](ROADMAP.md) |
 
 ## Architecture
 

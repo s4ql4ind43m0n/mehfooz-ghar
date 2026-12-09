@@ -6,6 +6,7 @@ export default async function Home() {
   const { data: categories } = await supabase
     .from("categories")
     .select("slug, name, family, subcategories(name)")
+    .eq("subcategories.is_active", true)
     .order("display_order");
 
   return (

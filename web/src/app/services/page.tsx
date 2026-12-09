@@ -8,6 +8,7 @@ export default async function Services() {
   const { data: categories, error } = await supabase
     .from("categories")
     .select("slug, name, subcategories(slug, name, display_order)")
+    .eq("subcategories.is_active", true)
     .order("display_order");
   if (error) throw new Error("Could not load services");
 

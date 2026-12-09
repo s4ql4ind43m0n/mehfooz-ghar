@@ -18,7 +18,8 @@ Scope comes from the 2023 FYP report ([alignment map](docs/FYP_ALIGNMENT.md)); p
 | Embedded video calls for interviews (report 4.1.8, 4.7.10) | Planned |
 | Notifications, including job start and end alerts (report 4.1.10–4.1.11) | Planned |
 | Payment recording and commission ledger *(beyond FYP)* | Planned |
-| Admin: categories, users, disputes | Planned |
+| Admin: worker suspension and termination, review moderation, services on/off and editing, HR/admin roles, audit log | Built |
+| Admin: disputes, account suspension for clients, adding new categories | Planned |
 
 ## Phase 2: trust and payments
 The report's monitoring features, improved: opt-in live session during a shift (4.1.7, 4.1.14), consented session recording (4.1.16), route tracking during the shift (4.1.9, 4.1.12) and worker recommendation (4.1.13). Also: payment gateway, Urdu interface, verification API *(beyond FYP)*.

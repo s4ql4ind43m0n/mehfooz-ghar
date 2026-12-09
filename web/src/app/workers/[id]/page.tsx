@@ -21,7 +21,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
   const role = roleFromClaims(auth?.claims as Record<string, unknown> | undefined);
   const serviceOptions = (services ?? []).flatMap((s) => (Array.isArray(s.subcategories) ? s.subcategories : [s.subcategories])).filter(Boolean) as { id: string; name: string }[];
   const { data: reviews } = await supabase
-    .from("reviews").select("id, rating, review_text, created_at").eq("worker_id", id)
+    .from("reviews").select("id, rating, review_text, created_at").eq("worker_id", id).eq("moderation_status", "visible")
     .order("created_at", { ascending: false }).limit(10);
 
   return (

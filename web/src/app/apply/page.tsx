@@ -8,7 +8,7 @@ export default async function Apply() {
   const supabase = await createClient();
   const [{ data: cities }, { data: subs }] = await Promise.all([
     supabase.from("cities").select("id, name").eq("is_launched", true).order("name"),
-    supabase.from("subcategories").select("id, name, display_order, categories(family, display_order)"),
+    supabase.from("subcategories").select("id, name, display_order, categories(family, display_order)").eq("is_active", true),
   ]);
   const one = <T,>(x: T | T[]) => (Array.isArray(x) ? x[0] : x);
   const services = (subs ?? [])

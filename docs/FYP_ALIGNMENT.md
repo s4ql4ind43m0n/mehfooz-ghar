@@ -13,7 +13,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | 4.1.3 Muhafiz for particular jobs | Apply for a specific job of one's choice | Special-job applications linked to a specific request | `special_job_applications` | DB Built (closed until UI ships), UI Designed |
 | 4.1.4 Request a Muhafiz | Suggest the most suitable worker by area and need | Directory filtered by service, city and area; ranking by rating and fit; permanent-staff requests with HR-proposed candidates | `worker_public_profiles`, `permanent_staff_requests` | DB **Built**, UI Designed |
 | 4.1.5 Filter available Muhafiz | Filter by the customer's criteria | Filters for service, area, gender, rating, availability | [screen-specs](../design/screen-specs.md) | Designed |
-| 4.1.6 Feedback and ratings | Rate and review hired workers; rank by rating | One review per completed booking, by its client only; rating average maintained in the database; moderation | `submit_review()`, review form on `/dashboard` | **Built** |
+| 4.1.6 Feedback and ratings | Rate and review hired workers; rank by rating | One review per completed booking, by its client only; rating average maintained in the database; admin moderation (hidden reviews are kept but leave the page and the average) | `submit_review()`, review form on `/dashboard` | **Built** |
 | 4.1.7 Online surveillance (optional) | Customer watches the worker's activity by phone during the job | Opt-in live session per booking, started only after the worker and client consent; visible indicator; no hidden monitoring | `consents`, `recordings`, [security-and-privacy](architecture/security-and-privacy.md) | Designed |
 
 ## 2. Functional requirements (report §4.2)
@@ -86,5 +86,5 @@ These came from the July 2026 planning and are not in the FYP. They are kept as 
 | HR verification records per check (CNIC, credential, interview) | Makes the report's "HR hires or discards applicants" auditable |
 | Payment recording, commission ledger, disputes | Business model in the PRD; the report has no payments |
 | Marketing site on Webflow | Content editing without deployments |
-| Audit log of admin actions | Accountability for HR and admin decisions |
+| Audit log of admin actions (built: `/admin/audit`) | Accountability for HR and admin decisions |
 | Urdu interface | Accessibility for workers |

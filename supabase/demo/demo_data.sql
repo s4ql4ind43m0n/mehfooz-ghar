@@ -94,6 +94,11 @@ begin
   values ('00000000-0000-0000-0000-000000000000', demo_hr, 'demo.hr@example.test', '{"full_name":"Demo HR Officer"}',
           'authenticated', 'authenticated', now(), now(), '', '', '', '');
   update profiles set role = 'hr' where id = demo_hr;
+  insert into auth.users (instance_id, id, email, raw_user_meta_data, aud, role, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
+  values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-0000000000a1', 'demo.admin@example.test',
+          '{"full_name":"Demo Admin"}', 'authenticated', 'authenticated', now(), now(), '', '', '', '');
+  update profiles set role = 'admin' where id = '00000000-0000-4000-8000-0000000000a1';
 
   -- One published worker for each service that had none.
   for w in select * from (values

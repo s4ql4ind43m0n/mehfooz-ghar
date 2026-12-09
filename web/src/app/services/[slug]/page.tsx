@@ -11,7 +11,7 @@ export default async function Directory({ params, searchParams }: Props) {
   const { city } = await searchParams;
   const supabase = await createClient();
 
-  const { data: sub } = await supabase.from("subcategories").select("id, name").eq("slug", slug).maybeSingle();
+  const { data: sub } = await supabase.from("subcategories").select("id, name").eq("slug", slug).eq("is_active", true).maybeSingle();
   if (!sub) notFound();
 
   const [{ data: links }, { data: cities }] = await Promise.all([
