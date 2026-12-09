@@ -10,3 +10,5 @@ node_modules/
 supabase/.branches/
 supabase/.temp/
 .DS_Store
+.claude/
+supabase/demo/.demo-login.local

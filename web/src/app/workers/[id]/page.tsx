@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Stars } from "@/components/stars";
+import { rateUnitLabel } from "@/lib/format";
 
 export default async function WorkerProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +23,7 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
         <div className="mt-3"><Stars value={Number(w.rating_avg)} count={w.rating_count} /></div>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           <div><dt className="text-ink-500">Experience</dt><dd className="font-semibold">{w.years_experience ?? "—"} years</dd></div>
-          <div><dt className="text-ink-500">Rate</dt><dd className="font-semibold">PKR {Number(w.rate).toLocaleString("en-PK")} / {w.rate_unit.replace("_", " ")}</dd></div>
+          <div><dt className="text-ink-500">Rate</dt><dd className="font-semibold">PKR {Number(w.rate).toLocaleString("en-PK")} / {rateUnitLabel(w.rate_unit)}</dd></div>
         </dl>
         {w.bio && <p className="mt-4 text-ink-700">{w.bio}</p>}
         <p className="mt-6 rounded-lg bg-sand p-3 text-sm text-ink-700">Booking opens in the next release.</p>

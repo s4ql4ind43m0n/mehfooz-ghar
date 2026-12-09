@@ -9,6 +9,8 @@ def _hook(conn, user_id, claims=None):
     event = {"user_id": str(user_id), "claims": claims or {"sub": str(user_id), "role": "authenticated"}}
     with conn.transaction():
         conn.execute("set local role supabase_auth_admin")
+        # Supabase Auth does not have `public` on its search_path; reproduce that.
+        conn.execute("set local search_path = ''")
         return conn.execute("select public.custom_access_token_hook(%s::jsonb)", (json.dumps(event),)).fetchone()[0]
 
 

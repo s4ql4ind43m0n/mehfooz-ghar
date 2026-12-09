@@ -28,6 +28,7 @@ The app needs Supabase's auth and REST API, so it runs against the Supabase loca
 npx supabase@2.33.9 start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,inbucket,postgres-meta,supavisor
 npx supabase@2.33.9 db reset   # applies migrations + seed.sql
 npx supabase@2.33.9 status     # shows the API URL and anon key
+docker exec -i supabase_db_mehfooz-ghar psql -U postgres < supabase/demo/demo_data.sql   # optional: 6 synthetic workers with reviews
 cp web/.env.example web/.env.local   # paste the anon key
 cd web && npm ci && npm run dev      # http://localhost:3000
 ```
@@ -42,4 +43,5 @@ Web checks without the stack: `cd web && npm run typecheck && npm run lint && np
 | --- | --- |
 | `connection refused` on 54329 | `make db-up`; check `docker ps` |
 | `role "anon" does not exist` | The shim was not applied; run through `make test`, not a bare `psql` |
+| Sign-up fails with "We couldn't create the account" | Check `docker logs supabase_auth_mehfooz-ghar`; a hook error means the hook migration did not apply, run `supabase db reset` |
 | Tests fail after editing a migration | The suite rebuilds from empty each run; read the first error, it names the statement |

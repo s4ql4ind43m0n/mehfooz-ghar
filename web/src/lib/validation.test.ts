@@ -26,3 +26,14 @@ describe("safeNext", () => {
     expect(safeNext(null)).toBeNull();
   });
 });
+
+describe("echo", () => {
+  it("returns submitted values but never passwords", async () => {
+    const { echo } = await import("./validation");
+    const f = new FormData();
+    f.set("email", "a@example.test");
+    f.set("password", "secret-value-123");
+    f.set("fullName", "Test");
+    expect(echo(f)).toEqual({ email: "a@example.test", fullName: "Test" });
+  });
+});

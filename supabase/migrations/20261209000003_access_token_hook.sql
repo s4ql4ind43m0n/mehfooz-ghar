@@ -3,10 +3,11 @@
 -- Enabled in supabase/config.toml ([auth.hook.custom_access_token]) and, in
 -- hosted projects, under Authentication > Hooks.
 create or replace function public.custom_access_token_hook(event jsonb) returns jsonb
-language plpgsql stable as $$
+language plpgsql stable set search_path = '' as $$
+-- Supabase Auth calls this with its own search_path, so every name is schema-qualified.
 declare
   claims jsonb := coalesce(event -> 'claims', '{}'::jsonb);
-  r user_role;
+  r public.user_role;
 begin
   select role into r from public.profiles
    where id = (event ->> 'user_id')::uuid and is_active;

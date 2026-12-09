@@ -36,7 +36,7 @@ Families looking after elderly, ill or young relatives hire through word of mout
 | Database: 30 tables, 2 public views, enums, audit trigger | **Implemented**: [supabase/migrations/](supabase/migrations/) |
 | Row-level security, role-claim hook, guarded booking and review functions | **Implemented and tested**: 35 tests in [tests/db/](tests/db/) |
 | Design system, screen specs, 23-screen prototype | Written: [design/](design/) |
-| Web app: catalogue, worker directory, worker profiles, sign-up and log-in | **Built**: [web/](web/); typecheck, lint, 10 unit tests and a production build pass. Not yet run end to end against the Supabase stack |
+| Web app: catalogue, worker directory, worker profiles, sign-up and log-in | **Built**: [web/](web/); typecheck, lint, 13 unit tests and a production build pass; checked end to end in a browser against the local Supabase stack (sign-up, log-in, role routing, directory, profiles) |
 | Booking, worker applications, HR queue, Edge Functions, deployment | Not built yet: [ROADMAP.md](ROADMAP.md) |
 
 ## Architecture

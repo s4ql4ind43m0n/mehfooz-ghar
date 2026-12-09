@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Stars } from "@/components/stars";
+import { initials, rateUnitLabel } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ city?: string }> };
 
@@ -51,7 +52,7 @@ export default async function Directory({ params, searchParams }: Props) {
             <li key={w.id}>
               <Link href={`/workers/${w.id}`} className="flex gap-4 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-primary-600">
                 <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-100 font-bold text-primary-700">
-                  {w.display_name.split(" ").map((p: string) => p[0]).slice(0, 2).join("")}
+                  {initials(w.display_name)}
                 </span>
                 <span className="space-y-1">
                   <span className="flex items-center gap-2 font-semibold">
@@ -60,7 +61,7 @@ export default async function Directory({ params, searchParams }: Props) {
                   </span>
                   <Stars value={Number(w.rating_avg)} count={w.rating_count} />
                   <span className="block text-sm text-ink-500">
-                    {cityName.get(w.city_id) ?? "—"} · PKR {Number(w.rate).toLocaleString("en-PK")}/{w.rate_unit === "hourly" ? "hour" : w.rate_unit === "per_shift" ? "shift" : "month"}
+                    {cityName.get(w.city_id) ?? "—"} · PKR {Number(w.rate).toLocaleString("en-PK")}/{rateUnitLabel(w.rate_unit)}
                   </span>
                 </span>
               </Link>

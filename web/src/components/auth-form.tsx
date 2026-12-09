@@ -23,6 +23,8 @@ export function AuthForm({ action, fields, submit, next }: {
             <span className="mb-1 block font-semibold text-ink-700">{f.label}</span>
             <input
               name={f.name} type={f.type} autoComplete={f.autoComplete} required
+              defaultValue={f.type === "password" ? undefined : state?.values?.[f.name]}
+              key={`${f.name}-${state?.values?.[f.name] ?? ""}`}
               aria-invalid={Boolean(err)} aria-describedby={err ? `${f.name}-err` : undefined}
               className="w-full rounded-lg border border-ink-300 px-3 py-2"
             />
