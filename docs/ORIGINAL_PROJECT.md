@@ -1,0 +1,81 @@
+# The original project (2022–2023)
+
+Everything here describes the final-year project as it was. The rebuilt version is described in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+
+Labels: **Verified** (in the FYP report or the original source code) · **Inferred** · **User-stated** (my own account, not in the artefacts) · **Unverified**.
+
+## Summary
+
+| | |
+| --- | --- |
+| Name | Mehfooz Ghar ("safe home") — **Verified** |
+| Type | Final-year project, BS Computer Science, FAST-NUCES Lahore, FAST School of Computing — **Verified** |
+| Team | Three students and a faculty supervisor — **Verified** |
+| Submitted | May 2023 — **Verified** (report cover) |
+| Product | Web platform connecting families and organisations with HR-vetted home-care and domestic workers, called *Muhafiz* ("guardian") — **Verified** |
+| Code | React single-page app, Firebase, hosted on GitHub Pages; seven commits on 23 April 2023 under my GitHub account — **Verified** |
+
+## My role
+
+- Built the React front end in the original repository (all commits are under my account) — **Verified**.
+- Edited the final report document — **Inferred** (the exported file is named after me).
+- Product idea, requirements, UI/UX design in Figma, architecture and technology choices — **User-stated**. The report is co-authored, so it does not separate individual contributions.
+
+I already had about two years of professional full-stack experience when the project started — **User-stated**.
+
+## The problem it addressed (Verified, report ch. 1–2)
+
+Families in Pakistan who need care for elderly, ill or young relatives rely on word of mouth, agencies or hospitals. Hiring is fragmented, worker credentials are hard to check, and families have little visibility into how care is delivered. Skilled care workers, meanwhile, lack a trusted way to find work. The report links the project to UN SDG 3 (good health) and SDG 8 (decent work).
+
+## Roles in the original design (Verified)
+
+- **Client / customer** — books a worker, requests permanent staff, gives feedback.
+- **Muhafiz (worker)** — applies, is vetted, takes jobs.
+- **HR / manager** — reviews applicants (identity check via NADRA was proposed), interviews and approves them.
+
+## Features (report ch. 4)
+
+| Feature | In the report | In the code |
+| --- | --- | --- |
+| Sign up / sign in (client, worker) | Verified | Pages exist; authentication was commented out in the last commit — **Verified** |
+| Browse categories and subcategories (medical, caretaker, other staff) | Verified | Verified (category cards) |
+| Search and filter workers | Verified | Partial: static JSON data — **Verified** |
+| Book an appointment | Verified | Form page exists — **Verified** |
+| Request a permanent staff member; special-job form | Verified | Application and contact forms exist — **Verified** |
+| Worker application form | Verified | Verified |
+| Admin panel / view users / add employee | Report mentions HR | Pages exist — **Verified** |
+| Feedback and ratings | Verified | Not found |
+| Online interview / live video call | Verified: redirect to Google Meet ("start meeting") | Not found in the source — **Unverified** |
+| "Online surveillance (optional)": client watches the worker's shift through a phone camera; recording of sessions | Verified as a requirement | Not implemented — **Verified** absence |
+| Live route tracking with Google Maps; GPS status | Verified as a requirement | Not implemented |
+| Notifications at job start and end | Verified as a requirement | Not implemented |
+
+## Technology (Verified unless marked)
+
+| Layer | Choice | Evidence |
+| --- | --- | --- |
+| UI | React 18.2 (Create React App 5), react-router 6, MUI 5 + MUI X Data Grid, Bootstrap 5, MDB UI Kit, styled-components, Sass, Font Awesome | `package.json` |
+| Data | Firebase 9 (report: "Firebase Database", NoSQL, chosen for easy CRUD and hosting) | `firebase-config.js`; report §5.1.10 |
+| HTTP | axios; jsonwebtoken / jwt-decode listed (use not confirmed) | `package.json` |
+| Video | Google Meet, by redirect | report §5.1.6 |
+| Maps | Google Maps API (proposed) | report §3.2.2 |
+| Hosting | GitHub Pages | `package.json` `homepage` |
+| Tooling | VS Code | report §5.1.11 |
+| Planned next | MongoDB back end via axios | report §8.4 |
+
+Architecture in the report: MVC (high- and low-level diagrams), an architectural context diagram, a class diagram, sequence diagrams and an ER diagram (report ch. 4–5). Those diagrams are not reproduced here; the rebuilt data model is in [system-design/erd.md](system-design/erd.md).
+
+## What the original did not have
+
+No back-end API, no real authentication flow in the final commit, no database security rules in the repository, no automated tests beyond the Create React App default, no CI, no video or GPS integration.
+
+## Known issues in the original artefacts
+
+- Report stack drift: Firebase in chapters 4–5, MongoDB in chapter 8.
+- "Google Meet API" for embedded calls does not exist; Meet can only be linked to.
+- The plagiarism declaration is dated 29/05/2022 against a May 2023 cover (likely a typo).
+- The source repository contains a JSON file of people's contact details and a Firebase web configuration. Neither is reused here.
+
+## Artefacts not published
+
+The report (co-authored academic work), the original source and build, team members' details, the stock photography and any Firebase configuration stay private.

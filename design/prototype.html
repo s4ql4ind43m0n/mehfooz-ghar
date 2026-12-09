@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mehfooz Ghar — clickable prototype</title>
+<meta name="description" content="Design prototype — not a live product. All data below is placeholder.">
+<!-- One allowed external reference per design-agent brief: Google Fonts -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@600;700&display=swap');
+
+/* ==========================================================================
+   MEHFOOZ GHAR — DESIGN TOKENS  (see design/design-system.md §9 — source of truth)
+   ========================================================================== */
+:root{
+  --color-primary-900:#06382A; --color-primary-700:#0B6E4F; --color-primary-600:#12805D;
+  --color-primary-100:#E3F3EC; --color-primary-50:#F2FAF6;
+  --color-accent-600:#D9791F; --color-accent-700:#B8631A; --color-accent-100:#FBEBD8;
+  --color-ink-900:#1E2A24; --color-ink-700:#4B5750; --color-ink-500:#7C877F; --color-ink-300:#D8DED9;
+  --color-surface-100:#F0EEE7; --color-surface-50:#FBF8F3; --color-surface-0:#FFFFFF;
+  --color-verified:#0B6E4F; --color-verified-bg:#E3F3EC;
+  --color-pending:#C97A26; --color-pending-bg:#FBF0DF;
+  --color-active:#3B6E91; --color-active-bg:#E8F1F6;
+  --color-critical:#B3261E; --color-critical-700:#9E211A; --color-critical-bg:#FBEAE9;
+  --color-neutral-state:#7C877F; --color-neutral-state-bg:#F0EEE7;
+  --color-star-filled:#F0A63B; --color-star-empty:#D8DED9;
+
+  --font-display:'Manrope','Noto Naskh Arabic',system-ui,sans-serif;
+  --font-body:'Inter','Noto Naskh Arabic',system-ui,sans-serif;
+  --font-urdu-display:'Noto Nastaliq Urdu',serif;
+  --font-urdu-ui:'Noto Naskh Arabic',sans-serif;
+
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
+  --space-6:32px; --space-7:40px; --space-8:48px; --space-9:64px; --space-10:80px; --space-11:96px;
+
+  --radius-sm:8px; --radius-md:12px; --radius-lg:20px; --radius-pill:999px;
+
+  --shadow-sm:0 1px 2px rgba(30,42,36,.06),0 1px 1px rgba(30,42,36,.04);
+  --shadow-md:0 4px 12px rgba(30,42,36,.08),0 2px 4px rgba(30,42,36,.04);
+  --shadow-lg:0 12px 32px rgba(30,42,36,.14),0 4px 8px rgba(30,42,36,.06);
+
+  --tap-min:48px;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body);
+  background:#E9E4D8;
+  color:var(--color-ink-900);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0 0 var(--space-2);color:var(--color-ink-900);font-weight:700;}
+p{margin:0 0 var(--space-3);color:var(--color-ink-700);}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+img,svg{display:block;max-width:100%;}
+.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+[dir-ltr-force]{unicode-bidi:isolate;direction:ltr;}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* ==========================================================================
+   SCREEN SWITCHER
+   ========================================================================== */
+.screen{display:none;}
+.screen.active{display:block;}
+.stage{min-height:100vh;padding-bottom:40px;}
+
+/* ==========================================================================
+   DEV TOOLBAR (prototype-review affordance only — not part of the product)
+   ========================================================================== */
+.dev-toolbar{
+  position:fixed; top:0; left:0; right:0; z-index:999;
+  background:var(--color-ink-900); color:#fff;
+  display:flex; align-items:center; gap:var(--space-3);
+  padding:8px 16px; font-size:12px; font-family:var(--font-body);
+  box-shadow:var(--shadow-md);
+}
+.dev-toolbar strong{font-family:var(--font-display);font-weight:800;letter-spacing:.02em;}
+.dev-toolbar select{
+  margin-left:auto; background:#2A382F; color:#fff; border:1px solid #445048;
+  border-radius:var(--radius-sm); padding:6px 10px; font-size:12px; font-family:var(--font-body);
+}
+.dev-toolbar .dev-tag{
+  background:var(--color-accent-600); color:#fff; padding:2px 8px; border-radius:var(--radius-pill);
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+}
+body{padding-top:38px;}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2);
+  min-height:44px; min-width:88px; padding:0 var(--space-5);
+  border-radius:var(--radius-md); border:none; font-family:var(--font-body);
+  font-size:14px; font-weight:600; transition:background .15s, box-shadow .15s, transform .05s;
+}
+.btn:active{transform:translateY(1px);}
+.btn-lg{min-height:52px; font-size:15px; padding:0 var(--space-6);}
+.btn-sm{min-height:36px; font-size:13px; padding:0 var(--space-4);}
+.btn-block{width:100%;}
+.btn-primary{background:var(--color-primary-700); color:#fff;}
+.btn-primary:hover{background:var(--color-primary-600);}
+.btn-accent{background:var(--color-accent-600); color:#fff;}
+.btn-accent:hover{background:var(--color-accent-700);}
+.btn-outline{background:transparent; color:var(--color-primary-700); border:1.5px solid var(--color-primary-700);}
+.btn-outline:hover{background:var(--color-primary-50);}
+.btn-ghost{background:transparent; color:var(--color-ink-700); min-width:auto; padding:0 var(--space-3);}
+.btn-ghost:hover{color:var(--color-ink-900);}
+.btn-danger{background:var(--color-critical); color:#fff;}
+.btn-danger:hover{background:var(--color-critical-700);}
+.btn-danger-outline{background:transparent;color:var(--color-critical);border:1.5px solid var(--color-critical);}
+.btn-danger-outline:hover{background:var(--color-critical-bg);}
+.btn:disabled{background:var(--color-ink-300); color:var(--color-ink-500); cursor:not-allowed;}
+.btn:focus-visible{outline:2px solid var(--color-primary-700); outline-offset:2px;}
+
+/* ==========================================================================
+   CARDS / SURFACES
+   ========================================================================== */
+.card{
+  background:var(--color-surface-0); border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm); padding:var(--space-5);
+}
+.card-hover:hover{box-shadow:var(--shadow-md);}
+
+/* ==========================================================================
+   BADGES / CHIPS
+   ========================================================================== */
+.badge{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 10px;
+  border-radius:var(--radius-pill); font-size:12px; font-weight:600;
+}
+.badge-verified{background:var(--color-verified-bg); color:var(--color-verified);}
+.badge-verified .icon{width:14px;height:14px;}
+.badge-category{border:1px solid var(--color-ink-300); color:var(--color-ink-700); background:transparent;}
+.badge-accent{background:var(--color-accent-100); color:var(--color-accent-700);}
+
+.chip{
+  display:inline-flex; align-items:center; gap:5px; padding:3px 10px;
+  border-radius:var(--radius-pill); font-size:11px; font-weight:700; color:#fff;
+  text-transform:none; letter-spacing:.01em;
+}
+.chip .icon{width:12px;height:12px;stroke:#fff;}
+.chip-pending{background:var(--color-pending);}
+.chip-active{background:var(--color-active);}
+.chip-verified{background:var(--color-verified);}
+.chip-critical{background:var(--color-critical);}
+.chip-neutral{background:var(--color-neutral-state);}
+
+/* ==========================================================================
+   STAR RATING
+   ========================================================================== */
+.stars{display:inline-flex; align-items:center; gap:2px;}
+.stars .icon{width:14px;height:14px;stroke:none;}
+.stars.lg .icon{width:22px;height:22px;}
+.star-filled{fill:var(--color-star-filled);}
+.star-empty{fill:var(--color-star-empty);}
+.rating-text{font-size:12px; color:var(--color-ink-700); margin-left:4px;}
+
+/* ==========================================================================
+   AVATAR
+   ========================================================================== */
+.avatar{
+  border-radius:50%; background:var(--color-primary-100); color:var(--color-primary-700);
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-display);
+  font-weight:700; flex-shrink:0; overflow:hidden;
+}
+.avatar-photo{background-size:cover; background-position:center;}
+
+/* ==========================================================================
+   FORMS
+   ========================================================================== */
+.field{margin-bottom:var(--space-4);}
+.field label{display:block; font-size:13px; font-weight:600; color:var(--color-ink-900); margin-bottom:6px;}
+.field .urdu-pair{font-family:var(--font-urdu-ui); font-weight:500; color:var(--color-ink-500); font-size:12px;}
+.field input[type=text], .field input[type=email], .field input[type=tel], .field input[type=password],
+.field input[type=number], .field input[type=date], .field input[type=time], .field select, .field textarea{
+  width:100%; min-height:var(--tap-min); border-radius:var(--radius-sm); border:1.5px solid var(--color-ink-300);
+  padding:10px 14px; font-size:14px; font-family:var(--font-body); color:var(--color-ink-900); background:#fff;
+}
+.field textarea{min-height:88px; padding-top:12px;}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:var(--color-primary-700); box-shadow:0 0 0 3px var(--color-primary-100);
+}
+.field .hint{font-size:12px; color:var(--color-ink-500); margin-top:4px;}
+.radio-row, .check-row{display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:14px;}
+.radio-row input, .check-row input{width:20px; height:20px; accent-color:var(--color-primary-700);}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3);}
+
+.dropzone{
+  border:1.5px dashed var(--color-ink-300); border-radius:var(--radius-md); padding:var(--space-5);
+  text-align:center; color:var(--color-ink-500); font-size:13px; background:var(--color-surface-50);
+}
+.dropzone .icon{margin:0 auto 8px; color:var(--color-primary-700); width:24px; height:24px;}
+.trust-note{display:flex; gap:6px; align-items:flex-start; font-size:11px; color:var(--color-ink-500); margin-top:6px;}
+.trust-note .icon{width:13px; height:13px; color:var(--color-primary-700); margin-top:1px;}
+
+/* ==========================================================================
+   TOP NAV (marketing)
+   ========================================================================== */
+.mkt-nav{
+  display:flex; align-items:center; gap:var(--space-6); padding:16px 40px;
+  background:var(--color-surface-0); box-shadow:var(--shadow-sm); position:relative; z-index:5;
+}
+.logo{display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:800; font-size:18px; color:var(--color-primary-900);}
+.logo .icon{color:var(--color-primary-700); width:26px; height:26px;}
+.mkt-nav .links{display:flex; gap:var(--space-5); font-size:14px; font-weight:600; color:var(--color-ink-700); margin-left:var(--space-6);}
+.mkt-nav .spacer{flex:1;}
+.mkt-nav .actions{display:flex; gap:var(--space-3); align-items:center;}
+
+/* ==========================================================================
+   APP SHELL (phone-frame presentation for app screens)
+   ========================================================================== */
+.app-wrap{display:flex; justify-content:center; padding:32px 16px;}
+.phone-shell{
+  width:100%; max-width:428px; background:var(--color-surface-50);
+  border-radius:28px; box-shadow:var(--shadow-lg); overflow:hidden;
+  display:flex; flex-direction:column; min-height:840px; position:relative;
+}
+.app-topbar{
+  display:flex; align-items:center; gap:10px; padding:14px 18px;
+  background:var(--color-surface-0); box-shadow:var(--shadow-sm); position:relative; z-index:2;
+}
+.app-topbar .back{color:var(--color-ink-700); display:flex;}
+.app-topbar h1{font-size:16px; margin:0;}
+.app-topbar .spacer{flex:1;}
+.bell-wrap{position:relative; color:var(--color-ink-700);}
+.bell-dot{position:absolute; top:-2px; right:-2px; width:8px; height:8px; border-radius:50%; background:var(--color-critical); border:1.5px solid #fff;}
+.app-content{flex:1; overflow-y:auto; padding:20px 18px 90px;}
+.app-content.no-pad-bottom{padding-bottom:20px;}
+
+.bottom-tabs{
+  position:absolute; left:0; right:0; bottom:0; background:var(--color-surface-0);
+  box-shadow:0 -4px 12px rgba(30,42,36,.08); display:flex; padding:8px 6px 14px;
+}
+.bottom-tabs .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; color:var(--color-ink-500); font-weight:600; padding:6px 0; border-radius:var(--radius-md);}
+.bottom-tabs .tab .icon{width:20px;height:20px;}
+.bottom-tabs .tab.active{color:var(--color-primary-700); background:var(--color-primary-100);}
+
+/* ==========================================================================
+   STEPPER
+   ========================================================================== */
+.stepper{display:flex; gap:6px; margin-bottom:var(--space-5);}
+.stepper .seg{flex:1; height:4px; border-radius:2px; background:var(--color-ink-300);}
+.stepper .seg.done{background:var(--color-primary-700);}
+.step-label{font-size:12px; color:var(--color-ink-500); font-weight:600; margin-bottom:var(--space-4);}
+.step-block{border-top:1px solid var(--color-ink-300); padding-top:var(--space-4); margin-top:var(--space-4);}
+.step-block:first-of-type{border-top:none; padding-top:0; margin-top:0;}
+.step-block h3{font-size:15px; display:flex; align-items:center; gap:8px;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--color-primary-700);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-family:var(--font-body);font-weight:700;flex-shrink:0;}
+
+/* ==========================================================================
+   TABLE (admin)
+   ========================================================================== */
+.data-table{width:100%; border-collapse:collapse; font-size:13px;}
+.data-table th{
+  text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500);
+  background:var(--color-surface-100); padding:10px 14px; font-weight:600;
+}
+.data-table td{padding:12px 14px; border-bottom:1px solid var(--color-ink-300); vertical-align:middle;}
+.data-table tr:hover td{background:var(--color-primary-50);}
+.row-name{display:flex; align-items:center; gap:10px; font-weight:600;}
+
+/* ==========================================================================
+   MISC UTILITIES
+   ========================================================================== */
+.section-title{display:flex; align-items:center; justify-content:space-between; margin:var(--space-6) 0 var(--space-3);}
+.section-title h2{font-size:16px; margin:0;}
+.section-title .see-all{font-size:12px; font-weight:600; color:var(--color-primary-700);}
+.muted{color:var(--color-ink-500); font-size:12px;}
+.hr{height:1px; background:var(--color-ink-300); margin:var(--space-4) 0; border:none;}
+.status-bar-left{border-inline-start:4px solid var(--color-ink-300); padding-inline-start:12px;}
+.status-bar-left.pending{border-color:var(--color-pending);}
+.status-bar-left.active{border-color:var(--color-active);}
+.status-bar-left.verified{border-color:var(--color-verified);}
+.status-bar-left.critical{border-color:var(--color-critical);}
+.center-illustration{width:96px;height:96px;margin:0 auto var(--space-4);color:var(--color-primary-700);}
+.empty-state{text-align:center; padding:var(--space-9) var(--space-4);}
+.log-entry{display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--color-ink-700); padding:8px 0; border-top:1px dashed var(--color-ink-300);}
+.log-entry .icon{color:var(--color-verified); width:16px; height:16px; margin-top:1px;}
+.kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-4);}
+.kpi-card{background:#fff; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:var(--space-4);}
+.kpi-card .num{font-family:var(--font-display); font-size:26px; font-weight:800; color:var(--color-primary-900);}
+.kpi-card .lbl{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500); font-weight:600;}
+.admin-shell{display:flex; min-height:100vh;}
+.admin-sidebar{width:220px; background:var(--color-primary-900); color:#fff; padding:24px 16px; flex-shrink:0;}
+.admin-sidebar .logo{color:#fff;}
+.admin-sidebar .logo .icon{color:var(--color-accent-600);}
+.admin-sidebar nav{margin-top:32px; display:flex; flex-direction:column; gap:4px;}
+.admin-sidebar nav a{padding:10px 12px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; color:#CFE0D7;}
+.admin-sidebar nav a.active{background:rgba(255,255,255,.12); color:#fff;}
+.admin-main{flex:1; padding:28px 36px; max-width:1200px;}
+.admin-topbar{display:flex; align-items:center; margin-bottom:24px;}
+.admin-topbar .spacer{flex:1;}
+
+/* Worker directory layout */
+.directory-layout{display:grid; grid-template-columns:220px 1fr; gap:var(--space-5);}
+.filter-panel{background:#fff; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:var(--space-4); align-self:start;}
+.filter-panel h4{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500); margin:0 0 6px;}
+.worker-card{
+  display:flex; gap:12px; background:#fff; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);
+  padding:var(--space-4); margin-bottom:var(--space-3); align-items:center;
+}
+.worker-card .info{flex:1; min-width:0;}
+.worker-card .name-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.worker-card .name-row strong{font-family:var(--font-display); font-size:14px;}
+
+/* ==========================================================================
+   RTL SUPPORT (worker-dashboard live toggle — see design-system.md §8)
+   ========================================================================== */
+[dir="rtl"] .app-topbar h1,[dir="rtl"] .section-title,[dir="rtl"] .step-block h3{font-family:var(--font-urdu-ui);}
+[dir="rtl"] .chevron-dir{transform:scaleX(-1);}         /* mirror directional chevrons only */
+.lang-toggle{display:inline-flex;background:var(--color-surface-100);border-radius:var(--radius-pill);padding:3px;gap:2px;}
+.lang-toggle button{border:none;background:transparent;border-radius:var(--radius-pill);padding:5px 12px;font-size:12px;font-weight:700;color:var(--color-ink-500);min-width:auto;min-height:auto;}
+.lang-toggle button.on{background:var(--color-primary-700);color:#fff;}
+/* bilingual caption under a button label (Accept / قبول کریں) */
+.btn .cap{display:block;font-family:var(--font-urdu-ui);font-size:11px;font-weight:600;opacity:.9;margin-top:1px;line-height:1;}
+.btn-stack{flex-direction:column;gap:1px;line-height:1.05;padding-top:6px;padding-bottom:6px;}
+/* in RTL the Urdu label leads, English becomes the caption — handled per-element with .lead-ur */
+[dir="rtl"] .num,[dir="rtl"] .kpi-card .num,[dir="rtl"] [dir-ltr-force]{direction:ltr;unicode-bidi:isolate;}
+
+/* ==========================================================================
+   MODAL (rate & review — see design-system.md §6.9)
+   ========================================================================== */
+.modal-scrim{position:fixed;inset:0;background:rgba(30,42,36,.45);display:none;align-items:center;justify-content:center;z-index:800;padding:20px;}
+.modal-scrim.open{display:flex;}
+.modal{background:var(--color-surface-0);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);max-width:520px;width:100%;padding:var(--space-6);max-height:90vh;overflow-y:auto;}
+.modal-close{position:absolute;top:14px;inset-inline-end:16px;background:transparent;border:none;font-size:22px;color:var(--color-ink-500);line-height:1;}
+.star-input{display:inline-flex;gap:6px;cursor:pointer;}
+.star-input .icon{width:36px;height:36px;stroke:none;fill:var(--color-star-empty);transition:fill .1s;}
+.star-input .icon.lit{fill:var(--color-star-filled);}
+.tag-chip{display:inline-flex;align-items:center;padding:7px 14px;border-radius:var(--radius-pill);border:1.5px solid var(--color-ink-300);font-size:13px;font-weight:600;color:var(--color-ink-700);cursor:pointer;background:transparent;}
+.tag-chip.on{border-color:var(--color-primary-700);background:var(--color-primary-100);color:var(--color-primary-700);}
+
+/* ==========================================================================
+   TIMELINE (shift status — shared APP-18 / APP-22)
+   ========================================================================== */
+.timeline{list-style:none;margin:0;padding:0;position:relative;}
+.timeline li{display:flex;gap:12px;padding-bottom:18px;position:relative;}
+.timeline li:before{content:"";position:absolute;inset-inline-start:11px;top:22px;bottom:-2px;width:2px;background:var(--color-ink-300);}
+.timeline li:last-child:before{display:none;}
+.timeline .node{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--color-surface-100);color:var(--color-ink-500);z-index:1;}
+.timeline .node .icon{width:14px;height:14px;}
+.timeline li.done .node{background:var(--color-verified);color:#fff;}
+.timeline li.now .node{background:var(--color-active);color:#fff;box-shadow:0 0 0 4px var(--color-active-bg);}
+.timeline li.crit .node{background:var(--color-critical);color:#fff;}
+.timeline .t-label{font-size:13px;font-weight:600;color:var(--color-ink-900);}
+.timeline li.pending .t-label{color:var(--color-ink-500);font-weight:500;}
+.timeline .t-time{font-size:11px;color:var(--color-ink-500);}
+
+@media (max-width:700px){
+  .mkt-nav .links{display:none;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .directory-layout{grid-template-columns:1fr;}
+  .admin-sidebar{display:none;}
+  .admin-main{padding:20px;}
+  .two-col{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- =========================================================================
+     ICON SPRITE (Guardian Line style — see design-system.md §5)
+     ========================================================================= -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-shield-clock" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v4l2.5 1.5"/></symbol>
+  <symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 9.5l5 5m0-5l-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.1 1.4-6.3L3 9.5l6.4-.6z"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1112 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z"/><path d="M10 20a2 2 0 004 0"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11.5A7 7 0 105 9.5C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 6-5 8-5s6.5 1 8 5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2"/></symbol>
+  <symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1.2 8.6 3 5 6.5 5c2 0 3.2 1.2 3.5 2 .3-.8 1.5-2 3.5-2 3.5 0 5.3 3.6 3.8 7-2.3 4.6-9.3 9-9.3 9z"/><path d="M6 12h2l1.5-3L11 15l1.5-4H16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M15 4H6a2 2 0 00-2 2v12a2 2 0 002 2h9"/><path d="M10 12h11m0 0l-4-4m4 4l-4 4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c1-3.3 3.7-5 6-5s5 1.7 6 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M15.5 12.5c2 0 4.3 1.3 5 4.5"/></symbol>
+</svg>
+
+<div class="dev-toolbar">
+  <strong>Mehfooz Ghar</strong>
+  <span class="dev-tag">design prototype</span>
+  <select id="jump" onchange="goTo(this.value)" aria-label="Jump to screen">
+    <option value="mkt-home">MKT — Home</option>
+    <option value="browse-categories">APP — Browse categories</option>
+    <option value="browse-subcategories">APP — Browse subcategories</option>
+    <option value="worker-directory">APP — Worker directory</option>
+    <option value="worker-profile">APP — Worker profile</option>
+    <option value="interview">APP — Video interview + consent</option>
+    <option value="book-appointment">APP — Book appointment</option>
+    <option value="booking-confirmation">APP — Booking confirmation</option>
+    <option value="request-permanent">APP — Request permanent staff</option>
+    <option value="special-job">APP — Special-job request</option>
+    <option value="login">APP — Login</option>
+    <option value="client-dashboard">APP — Client dashboard</option>
+    <option value="client-appointment">APP — Client appointment detail</option>
+    <option value="worker-dashboard">APP — Worker dashboard (LTR/RTL)</option>
+    <option value="worker-appointment">APP — Worker shift check-in/out</option>
+    <option value="apply-muhafiz">APP — Apply as Muhafiz</option>
+    <option value="application-submitted">APP — Application submitted</option>
+    <option value="admin-dashboard">ADMIN — Dashboard</option>
+    <option value="admin-categories">ADMIN — Category management</option>
+    <option value="admin-queue">ADMIN — Verification queue</option>
+    <option value="admin-review-detail">ADMIN — Review applicant</option>
+    <option value="admin-approved">ADMIN — Approved confirmation</option>
+  </select>
+</div>
+
+<div class="stage">
+
+<!-- =========================================================================
+     MKT-1  MARKETING HOME
+     ========================================================================= -->
+<section class="screen active" id="screen-mkt-home">
+  <nav class="mkt-nav">
+    <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+    <div class="links">
+      <a href="#" onclick="return false">How it works</a>
+      <a href="#" onclick="return false">Trust &amp; Safety</a>
+      <a href="#" onclick="return false">Pricing</a>
+      <a href="#" onclick="return false">About</a>
+    </div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <a href="#" data-goto="login" class="btn btn-ghost">Log in</a>
+      <a href="#" data-goto="browse-categories" class="btn btn-primary">Find a Muhafiz</a>
+    </div>
+  </nav>
+
+  <header style="padding:64px 40px 48px; background:linear-gradient(180deg,var(--color-primary-50),var(--color-surface-50)); display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center;">
+    <div>
+      <span class="badge badge-accent" style="margin-bottom:16px;">Now serving Lahore</span>
+      <h1 style="font-size:40px; line-height:1.15; max-width:560px;">Hire home care and home staff you can actually trust.</h1>
+      <p style="font-size:16px; max-width:520px; margin-bottom:24px;">Every Muhafiz on Mehfooz Ghar is CNIC-verified, HR-interviewed, and rated by real Lahore families — meet them on a video call before you decide.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="#" data-goto="browse-categories" class="btn btn-primary btn-lg">Find a Muhafiz</a>
+        <a href="#" data-goto="apply-muhafiz" class="btn btn-outline btn-lg">Apply as a Muhafiz</a>
+      </div>
+      <p class="muted" style="margin-top:18px; font-family:var(--font-urdu-ui); direction:rtl;">اردو میں مدد دستیاب ہے — Help available in Urdu</p>
+    </div>
+    <div style="background:#fff; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); padding:28px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div class="avatar" style="width:56px;height:56px; font-size:18px;">NB</div>
+        <div>
+          <div style="font-weight:700; font-family:var(--font-display);">Nusrat Bibi</div>
+          <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg> Verified</span>
+        </div>
+      </div>
+      <p style="font-size:13px;">"CNIC verified · HR interviewed · Nursing Attendant, 6 yrs experience"</p>
+      <div class="hr"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="stars">
+          <svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg>
+          <svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg>
+          <svg class="icon star-filled"><use href="#i-star"/></svg><span class="rating-text">4.9 (41)</span>
+        </div>
+        <strong style="font-family:var(--font-display);">PKR 3,500<span style="font-weight:500;font-size:11px;color:var(--color-ink-500);">/shift</span></strong>
+      </div>
+    </div>
+  </header>
+
+  <section style="padding:48px 40px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:1100px; margin:0 auto;">
+    <div style="text-align:center;">
+      <svg class="icon" style="width:32px;height:32px;color:var(--color-primary-700);margin:0 auto 10px;"><use href="#i-shield-check"/></svg>
+      <h3 style="font-size:16px;">Verified</h3>
+      <p style="font-size:13px;">NADRA CNIC + credential checks on every Muhafiz before they go live.</p>
+    </div>
+    <div style="text-align:center;">
+      <svg class="icon" style="width:32px;height:32px;color:var(--color-primary-700);margin:0 auto 10px;"><use href="#i-video"/></svg>
+      <h3 style="font-size:16px;">Interviewed</h3>
+      <p style="font-size:13px;">Our HR team video-interviews every applicant — and you can too, before you commit.</p>
+    </div>
+    <div style="text-align:center;">
+      <svg class="icon" style="width:32px;height:32px;color:var(--color-primary-700);margin:0 auto 10px;"><use href="#i-star"/></svg>
+      <h3 style="font-size:16px;">Rated</h3>
+      <p style="font-size:13px;">Real reviews from real Lahore families, visible on every profile.</p>
+    </div>
+  </section>
+
+  <section style="padding:16px 40px 56px; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+    <a href="#" data-goto="browse-categories" class="card card-hover" style="text-decoration:none;">
+      <svg class="icon" style="width:28px;height:28px;color:var(--color-primary-700);"><use href="#i-heart-pulse"/></svg>
+      <h3 style="margin-top:12px;">Healthcare</h3>
+      <p>ICU nurses, attendants, physiotherapists, caregivers &amp; more.</p>
+      <span class="btn btn-ghost" style="padding-left:0;">Browse Healthcare <svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-right"/></svg></span>
+    </a>
+    <a href="#" data-goto="browse-categories" class="card card-hover" style="text-decoration:none;">
+      <svg class="icon" style="width:28px;height:28px;color:var(--color-primary-700);"><use href="#i-briefcase"/></svg>
+      <h3 style="margin-top:12px;">Home &amp; Office Staff</h3>
+      <p>Housekeepers, office assistants, governesses &amp; more.</p>
+      <span class="btn btn-ghost" style="padding-left:0;">Browse Home &amp; Office Staff <svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-right"/></svg></span>
+    </a>
+  </section>
+
+  <section style="background:var(--color-primary-900); color:#fff; padding:40px; text-align:center;">
+    <p style="color:#DDEAE3; font-size:16px; max-width:560px; margin:0 auto 8px; font-style:italic;">"I video-interviewed two attendants before choosing one for my father — I've never had that option before."</p>
+    <p style="color:#9FC1AF; font-size:13px;">— Ayesha Raza, Model Town, Lahore</p>
+  </section>
+
+  <footer style="padding:32px 40px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; color:var(--color-ink-500); font-size:13px;">
+    <div class="logo" style="font-size:15px;"><svg class="icon" style="width:18px;height:18px;"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+    <div style="display:flex; gap:20px; flex-wrap:wrap;">
+      <a href="#" onclick="return false">About</a><a href="#" onclick="return false">Trust &amp; Safety</a>
+      <a href="#" onclick="return false">Pricing</a><a href="#" onclick="return false">Contact</a>
+    </div>
+  </footer>
+</section>
+
+<!-- =========================================================================
+     APP-9  BROWSE CATEGORIES
+     ========================================================================= -->
+<section class="screen" id="screen-browse-categories">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="mkt-home" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>What kind of help do you need?</h1>
+    </div>
+    <div class="app-content">
+      <a href="#" data-goto="browse-subcategories" class="card card-hover" style="display:block; margin-bottom:16px; text-decoration:none;">
+        <svg class="icon" style="width:26px;height:26px;color:var(--color-primary-700);"><use href="#i-heart-pulse"/></svg>
+        <h3 style="margin-top:10px; font-size:16px;">Healthcare</h3>
+        <p style="font-size:13px;">Nurses, attendants, physiotherapists &amp; more</p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+          <span class="badge badge-category">ICU Nurse</span><span class="badge badge-category">Nursing Attendant</span><span class="badge badge-category">Caregiver</span>
+        </div>
+      </a>
+      <a href="#" data-goto="browse-subcategories" class="card card-hover" style="display:block; text-decoration:none;">
+        <svg class="icon" style="width:26px;height:26px;color:var(--color-primary-700);"><use href="#i-briefcase"/></svg>
+        <h3 style="margin-top:10px; font-size:16px;">Home &amp; Office Staff</h3>
+        <p style="font-size:13px;">Housekeepers, office assistants &amp; more</p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+          <span class="badge badge-category">Housekeeper</span><span class="badge badge-category">Office Assistant</span><span class="badge badge-category">Governess</span>
+        </div>
+      </a>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-10  BROWSE SUBCATEGORIES
+     ========================================================================= -->
+<section class="screen" id="screen-browse-subcategories">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="browse-categories" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>Healthcare</h1>
+    </div>
+    <div class="app-content">
+      <p class="muted" style="margin-bottom:14px;">Home &gt; Healthcare</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">ICU Nurse</h4>
+          <span class="muted">12 available</span>
+        </a>
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">Staff Nurse</h4>
+          <span class="muted">18 available</span>
+        </a>
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">Nursing Attendant</h4>
+          <span class="muted">24 available</span>
+        </a>
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">Physiotherapist</h4>
+          <span class="muted">9 available</span>
+        </a>
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">Caregiver</h4>
+          <span class="muted">31 available</span>
+        </a>
+        <a href="#" data-goto="worker-directory" class="card card-hover" style="text-decoration:none; padding:16px;">
+          <svg class="icon" style="width:22px;height:22px;color:var(--color-primary-700);"><use href="#i-user"/></svg>
+          <h4 style="font-size:13px; margin:10px 0 2px;">Babysitter/Nanny</h4>
+          <span class="muted">15 available</span>
+        </a>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-11  WORKER DIRECTORY (search + filter)
+     ========================================================================= -->
+<section class="screen" id="screen-worker-directory">
+  <div class="app-wrap"><div class="phone-shell" style="max-width:520px;">
+    <div class="app-topbar">
+      <a href="#" data-goto="browse-subcategories" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>Nursing Attendant · Lahore</h1>
+    </div>
+    <div class="app-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="muted">24 verified Muhafiz</span>
+        <button class="btn btn-outline btn-sm" onclick="return false"><svg class="icon" style="width:14px;height:14px;"><use href="#i-filter"/></svg> Filter</button>
+      </div>
+
+      <div class="filter-panel" style="margin-bottom:16px;">
+        <h4>City / Area</h4>
+        <select class="hint" style="width:100%;padding:8px;border-radius:8px;border:1.5px solid var(--color-ink-300);margin-bottom:10px;" onchange="return false">
+          <option>All of Lahore</option><option>DHA</option><option>Gulberg</option><option>Johar Town</option>
+        </select>
+        <h4>Gender</h4>
+        <div style="display:flex; gap:14px; margin-bottom:10px;">
+          <label class="radio-row" style="margin:0;"><input type="radio" name="g" checked> Any</label>
+          <label class="radio-row" style="margin:0;"><input type="radio" name="g"> Female</label>
+          <label class="radio-row" style="margin:0;"><input type="radio" name="g"> Male</label>
+        </div>
+        <h4>Minimum rating</h4>
+        <div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-empty"><use href="#i-star"/></svg><svg class="icon star-empty"><use href="#i-star"/></svg></div>
+      </div>
+
+      <div class="worker-card card-hover" onclick="goTo('worker-profile')" style="cursor:pointer;">
+        <div class="avatar" style="width:56px;height:56px;">NB</div>
+        <div class="info">
+          <div class="name-row"><strong>Nusrat Bibi</strong> <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg>Verified</span></div>
+          <div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><span class="rating-text">4.9 (41)</span></div>
+          <div class="muted">DHA Phase 5, Lahore · PKR 3,500/shift</div>
+        </div>
+      </div>
+
+      <div class="worker-card card-hover" onclick="goTo('worker-profile')" style="cursor:pointer;">
+        <div class="avatar" style="width:56px;height:56px;">SK</div>
+        <div class="info">
+          <div class="name-row"><strong>Shabana Kausar</strong> <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg>Verified</span></div>
+          <div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-empty"><use href="#i-star"/></svg><span class="rating-text">4.6 (22)</span></div>
+          <div class="muted">Gulberg, Lahore · PKR 3,200/shift</div>
+        </div>
+      </div>
+
+      <div class="worker-card card-hover" onclick="goTo('worker-profile')" style="cursor:pointer;">
+        <div class="avatar" style="width:56px;height:56px;">RP</div>
+        <div class="info">
+          <div class="name-row"><strong>Rukhsana Parveen</strong> <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg>Verified</span></div>
+          <div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><span class="rating-text">4.8 (35)</span></div>
+          <div class="muted">Johar Town, Lahore · PKR 3,800/shift</div>
+        </div>
+      </div>
+
+      <div class="worker-card card-hover" onclick="goTo('worker-profile')" style="cursor:pointer;">
+        <div class="avatar" style="width:56px;height:56px;">SY</div>
+        <div class="info">
+          <div class="name-row"><strong>Saima Yousaf</strong> <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg>Verified</span></div>
+          <div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-empty"><use href="#i-star"/></svg><span class="rating-text">4.5 (12)</span></div>
+          <div class="muted">Model Town, Lahore · PKR 3,000/shift</div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline btn-block" onclick="return false">Load more</button>
+    </div>
+    <div class="bottom-tabs">
+      <div class="tab"><svg class="icon"><use href="#i-home"/></svg>Home</div>
+      <div class="tab active"><svg class="icon"><use href="#i-search"/></svg>Search</div>
+      <div class="tab"><svg class="icon"><use href="#i-calendar"/></svg>Appointments</div>
+      <div class="tab"><svg class="icon"><use href="#i-bell"/></svg>Alerts</div>
+      <div class="tab"><svg class="icon"><use href="#i-user"/></svg>Profile</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-12  WORKER PROFILE DETAIL
+     ========================================================================= -->
+<section class="screen" id="screen-worker-profile">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="worker-directory" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>Muhafiz profile</h1>
+    </div>
+    <div class="app-content">
+      <div style="text-align:center; margin-bottom:12px;">
+        <div class="avatar" style="width:88px;height:88px; font-size:26px; margin:0 auto 10px;">NB</div>
+        <div style="display:flex; justify-content:center; gap:6px; align-items:center;">
+          <h2 style="font-size:19px;">Nusrat Bibi</h2>
+          <span class="badge badge-verified"><svg class="icon"><use href="#i-shield-check"/></svg>Verified</span>
+        </div>
+        <p style="margin:2px 0;">Nursing Attendant · 6 years experience</p>
+        <div class="stars" style="justify-content:center;"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><span class="rating-text">4.9 (41 reviews)</span></div>
+        <p class="muted" style="margin-top:4px;"><svg class="icon" style="width:12px;height:12px;display:inline;vertical-align:-2px;"><use href="#i-map-pin"/></svg> DHA Phase 5, Lahore</p>
+        <h3 style="font-size:20px; margin-top:6px;">PKR 3,500<span style="font-size:12px; font-weight:500; color:var(--color-ink-500);"> / 12-hr shift</span></h3>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <a href="#" data-goto="interview" class="btn btn-accent" style="flex:1;">Request interview</a>
+        <a href="#" data-goto="book-appointment" class="btn btn-primary" style="flex:1;">Book appointment</a>
+      </div>
+
+      <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500);">About</h4>
+      <p style="font-size:13px;">Nusrat has 6 years of experience caring for post-surgical and elderly patients across Lahore. Comfortable with mobility assistance, medication reminders, and vitals monitoring. CPR certified.</p>
+
+      <div class="card" style="margin:14px 0;">
+        <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500); margin-bottom:10px;">Verification</h4>
+        <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:10px;">
+          <svg class="icon" style="color:var(--color-verified);"><use href="#i-shield-check"/></svg>
+          <div><strong style="font-size:13px;">CNIC verified</strong><div class="muted">12 Jun 2026 · NADRA e-Verisys</div></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:10px;">
+          <svg class="icon" style="color:var(--color-verified);"><use href="#i-shield-check"/></svg>
+          <div><strong style="font-size:13px;">Credential verified</strong><div class="muted">Nursing Attendant Certificate — Punjab Nurses Examination Board</div></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <svg class="icon" style="color:var(--color-verified);"><use href="#i-shield-check"/></svg>
+          <div><strong style="font-size:13px;">HR interview completed</strong><div class="muted">15 Jun 2026</div></div>
+        </div>
+      </div>
+
+      <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500);">Reviews (41)</h4>
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">Bilal Ahmed, Cantt</strong><div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg></div></div>
+        <p style="font-size:13px; margin-top:4px;">"Extremely punctual and gentle with my mother. Highly recommended."</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between;"><strong style="font-size:13px;">Fatima Sheikh, Johar Town</strong><div class="stars"><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-filled"><use href="#i-star"/></svg><svg class="icon star-empty"><use href="#i-star"/></svg></div></div>
+        <p style="font-size:13px; margin-top:4px;">"Very professional. Would book again for my father's recovery."</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-13  BOOK APPOINTMENT
+     ========================================================================= -->
+<section class="screen" id="screen-book-appointment">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="worker-profile" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>Book appointment</h1>
+    </div>
+    <div class="app-content">
+      <div class="card" style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+        <div class="avatar" style="width:44px;height:44px; font-size:14px;">NB</div>
+        <div style="flex:1;"><strong style="font-size:13px;">Nusrat Bibi</strong><div class="muted">PKR 3,500 / 12-hr shift</div></div>
+        <a href="#" data-goto="worker-directory" class="btn btn-ghost btn-sm">Change</a>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">1</span> Patient / service details</h3>
+        <div class="field"><label>Patient name</label><input type="text" value="Zainab Bibi"></div>
+        <div class="two-col">
+          <div class="field"><label>Age</label><input type="number" value="72"></div>
+          <div class="field"><label>Gender</label><select><option>Female</option><option>Male</option></select></div>
+        </div>
+        <div class="field"><label>Address</label><textarea>House 12, Street 4, DHA Phase 5, Lahore</textarea></div>
+        <div class="field"><label>Notes for the Muhafiz</label><textarea placeholder="e.g. recovering from hip surgery, needs help with mobility">Recovering from hip surgery — needs help with mobility and medication reminders.</textarea></div>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">2</span> Schedule</h3>
+        <div class="two-col">
+          <div class="field"><label>Date</label><input type="date" value="2026-07-21"></div>
+          <div class="field"><label>Start time</label><input type="time" value="09:00"></div>
+        </div>
+        <div class="field"><label>End time</label><input type="time" value="21:00" style="max-width:160px;"></div>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">3</span> Review &amp; submit</h3>
+        <div class="card" style="background:var(--color-primary-50); box-shadow:none;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;"><span>Service fee</span><span dir-ltr-force>PKR 3,500</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;"><span>Platform fee</span><span dir-ltr-force>PKR 350</span></div>
+          <div class="hr"></div>
+          <div style="display:flex; justify-content:space-between; font-weight:700;"><span>Estimated total</span><span dir-ltr-force>PKR 3,850</span></div>
+        </div>
+        <label class="check-row" style="margin-top:14px; align-items:flex-start;"><input type="checkbox" checked> <span>I consent to sharing these patient/service details with the assigned Muhafiz.</span></label>
+        <label class="check-row" style="align-items:flex-start;"><input type="checkbox" checked> <span>I consent to Mehfooz Ghar processing this data to fulfil my booking. <span class="hint" style="display:block;">Privacy Policy v1.3 · you can request deletion anytime</span></span></label>
+        <a href="#" data-goto="booking-confirmation" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">Submit request</a>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-13 (submitted state) — BOOKING CONFIRMATION
+     ========================================================================= -->
+<section class="screen" id="screen-booking-confirmation">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-content" style="padding-top:60px;">
+      <div class="empty-state">
+        <svg class="icon center-illustration"><use href="#i-shield-check"/></svg>
+        <h2>Request sent!</h2>
+        <p>Nusrat Bibi will accept or suggest a new time within a few hours. We'll notify you the moment she responds.</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+          <a href="#" data-goto="client-dashboard" class="btn btn-primary btn-lg">View in dashboard</a>
+          <a href="#" data-goto="browse-categories" class="btn btn-ghost">Book another</a>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-5  LOGIN
+     ========================================================================= -->
+<section class="screen" id="screen-login">
+  <div class="app-wrap" style="padding-top:70px;">
+    <div class="card" style="max-width:400px; width:100%; box-shadow:var(--shadow-lg);">
+      <div class="logo" style="justify-content:center; margin-bottom:6px;"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <h2 style="text-align:center; font-size:20px;">Welcome back</h2>
+      <p style="text-align:center; font-family:var(--font-urdu-ui); direction:rtl; margin-bottom:20px;">خوش آمدید</p>
+
+      <div class="field"><label>Email or phone number</label><input type="text" value="ayesha.raza@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" value="••••••••"></div>
+      <a href="#" class="muted" style="display:block; margin-bottom:18px;" onclick="return false">Forgot password?</a>
+
+      <a href="#" data-goto="client-dashboard" class="btn btn-primary btn-block btn-lg">Log in as Client (demo)</a>
+      <a href="#" data-goto="worker-dashboard" class="btn btn-outline btn-block" style="margin-top:10px;">Log in as Muhafiz (demo)</a>
+      <a href="#" data-goto="admin-dashboard" class="btn btn-outline btn-block" style="margin-top:10px;">Log in as Admin / HR (demo)</a>
+
+      <div class="hr"></div>
+      <p style="text-align:center; font-size:13px;">Don't have an account? <a href="#" style="color:var(--color-primary-700); font-weight:600;" onclick="return false">Sign up</a></p>
+      <p style="text-align:center; font-size:13px;">Applying as a Muhafiz? <a href="#" data-goto="apply-muhafiz" style="color:var(--color-primary-700); font-weight:600;">Apply here</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     APP-16  CLIENT DASHBOARD
+     ========================================================================= -->
+<section class="screen" id="screen-client-dashboard">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <div class="avatar" style="width:32px;height:32px; font-size:12px;">AR</div>
+      <h1>Good afternoon, Ayesha</h1>
+      <div class="spacer"></div>
+      <div class="bell-wrap"><svg class="icon"><use href="#i-bell"/></svg><span class="bell-dot"></span></div>
+    </div>
+    <div class="app-content">
+      <div class="section-title"><h2>Upcoming appointments</h2></div>
+      <div class="card status-bar-left pending card-hover" onclick="goTo('client-appointment')" style="cursor:pointer; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div style="display:flex; gap:10px;">
+            <div class="avatar" style="width:40px;height:40px; font-size:13px;">NB</div>
+            <div><strong style="font-size:13px;">Nusrat Bibi</strong><div class="muted">Tomorrow · 9:00 AM – 9:00 PM</div></div>
+          </div>
+          <span class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Requested</span>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Requests</h2></div>
+      <div class="card status-bar-left active" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div><strong style="font-size:13px;">Permanent Caregiver</strong><div class="muted">Submitted 2 days ago</div></div>
+          <span class="chip chip-active">Under review</span>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Upcoming interviews</h2></div>
+      <div class="card" style="margin-bottom:10px; opacity:.7;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong style="font-size:13px;">Imran Malik</strong><div class="muted">Fri, 4:00 PM</div></div>
+          <button class="btn btn-outline btn-sm" disabled>Join in 2d</button>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Needs your attention</h2></div>
+      <div class="card status-bar-left verified" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar" style="width:40px;height:40px; font-size:13px;">RP</div>
+            <div><strong style="font-size:13px;">Rukhsana Parveen</strong><div class="muted">Shift completed · 18 Jul</div></div>
+          </div>
+          <button class="btn btn-accent btn-sm" onclick="openRate()">Rate</button>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Quick actions</h2></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="#" data-goto="browse-categories" class="btn btn-primary btn-sm">Find a Muhafiz</a>
+        <a href="#" data-goto="request-permanent" class="btn btn-outline btn-sm">Request permanent staff</a>
+        <a href="#" data-goto="special-job" class="btn btn-outline btn-sm">Special job</a>
+      </div>
+      <a href="#" data-goto="mkt-home" class="btn btn-ghost btn-sm" style="margin-top:24px;"><svg class="icon" style="width:14px;height:14px;"><use href="#i-log-out"/></svg> Log out</a>
+    </div>
+    <div class="bottom-tabs">
+      <div class="tab active"><svg class="icon"><use href="#i-home"/></svg>Home</div>
+      <div class="tab"><svg class="icon"><use href="#i-search"/></svg>Search</div>
+      <div class="tab"><svg class="icon"><use href="#i-calendar"/></svg>Appointments</div>
+      <div class="tab"><svg class="icon"><use href="#i-bell"/></svg>Alerts</div>
+      <div class="tab"><svg class="icon"><use href="#i-user"/></svg>Profile</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-8  APPLY AS A MUHAFIZ (worker application)
+     ========================================================================= -->
+<section class="screen" id="screen-apply-muhafiz">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="mkt-home" class="back"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+      <h1>Apply as a Muhafiz</h1>
+    </div>
+    <div class="app-content">
+      <div class="stepper"><div class="seg done"></div><div class="seg done"></div><div class="seg done"></div><div class="seg done"></div></div>
+      <p class="step-label">All 4 steps shown below · درخواست کے تمام مراحل</p>
+
+      <div class="step-block">
+        <h3><span class="step-num">1</span> Personal data <span class="urdu-pair">(ذاتی معلومات)</span></h3>
+        <div class="field"><label>Full name <span class="urdu-pair">/ پورا نام</span></label><input type="text" value="Hassan Iqbal"></div>
+        <div class="field"><label>CNIC number <span class="urdu-pair">/ شناختی کارڈ نمبر</span></label><input type="text" value="00000-0000000-2" dir-ltr-force></div>
+        <div class="two-col">
+          <div class="field"><label>Phone <span class="urdu-pair">/ فون نمبر</span></label><input type="tel" value="0300-0000003" dir-ltr-force></div>
+          <div class="field"><label>City</label><select><option>Lahore</option></select></div>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">2</span> Documents <span class="urdu-pair">(دستاویزات)</span></h3>
+        <div class="field"><label>CNIC — front</label>
+          <div class="dropzone"><svg class="icon"><use href="#i-upload"/></svg>cnic-front.jpg uploaded</div>
+          <div class="trust-note"><svg class="icon"><use href="#i-shield-check"/></svg>Stored securely, reviewed only by our verification team.</div>
+        </div>
+        <div class="field"><label>CNIC — back</label>
+          <div class="dropzone"><svg class="icon"><use href="#i-upload"/></svg>cnic-back.jpg uploaded</div>
+        </div>
+        <div class="field"><label>Selfie</label>
+          <div class="dropzone"><svg class="icon"><use href="#i-user"/></svg>Tap to capture a live selfie</div>
+        </div>
+        <div class="field"><label>Certificates (optional)</label>
+          <div class="dropzone"><svg class="icon"><use href="#i-upload"/></svg>nursing-attendant-cert.pdf uploaded</div>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">3</span> Categories &amp; rate</h3>
+        <label class="check-row"><input type="checkbox" checked> ICU Nurse</label>
+        <label class="check-row"><input type="checkbox"> Staff Nurse</label>
+        <label class="check-row"><input type="checkbox" checked> Nursing Attendant</label>
+        <div class="two-col" style="margin-top:8px;">
+          <div class="field"><label>Desired rate (PKR/shift)</label><input type="number" value="3200" dir-ltr-force></div>
+          <div class="field"><label>Experience</label><select><option>3–5 years</option></select></div>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3><span class="step-num">4</span> Review &amp; submit</h3>
+        <label class="check-row" style="align-items:flex-start;"><input type="checkbox" checked> <span>I consent to Mehfooz Ghar verifying my CNIC and contacting my references. <span class="urdu-pair">/ میں رضامند ہوں</span></span></label>
+        <label class="check-row" style="align-items:flex-start;"><input type="checkbox" checked> <span>I consent to Mehfooz Ghar storing and processing my documents and personal data for vetting. <span class="hint" style="display:block;">Privacy Policy v1.3 · اعداد و شمار کی پروسیسنگ کی اجازت</span></span></label>
+        <a href="#" data-goto="application-submitted" class="btn btn-primary btn-block btn-lg" style="margin-top:10px;">Submit application</a>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-8 (submitted state) — APPLICATION SUBMITTED
+     ========================================================================= -->
+<section class="screen" id="screen-application-submitted">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-content" style="padding-top:60px;">
+      <div class="empty-state">
+        <svg class="icon center-illustration"><use href="#i-shield-clock"/></svg>
+        <h2>Application received!</h2>
+        <p style="font-family:var(--font-urdu-ui); direction:rtl;">درخواست موصول ہوگئی</p>
+        <p>We'll review your documents and be in touch within 3-5 business days.</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+          <a href="#" class="btn btn-outline btn-lg" onclick="return false">Check my status anytime</a>
+          <a href="#" data-goto="mkt-home" class="btn btn-ghost">Back to home</a>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     ADMIN DASHBOARD
+     ========================================================================= -->
+<section class="screen" id="screen-admin-dashboard">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <nav>
+        <a class="active" href="#" onclick="return false">Dashboard</a>
+        <a href="#" data-goto="admin-queue">Applications</a>
+        <a href="#" onclick="return false">Verifications</a>
+        <a href="#" onclick="return false">Appointments</a>
+        <a href="#" onclick="return false">Requests</a>
+        <a href="#" onclick="return false">Workers</a>
+        <a href="#" onclick="return false">Reviews</a>
+        <a href="#" onclick="return false">Payments</a>
+        <a href="#" data-goto="admin-categories">Categories</a>
+        <a href="#" data-goto="mkt-home" style="margin-top:20px;"><svg class="icon" style="width:14px;height:14px;display:inline;vertical-align:-2px;"><use href="#i-log-out"/></svg> Log out</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1 style="font-size:22px;">Admin dashboard</h1><div class="spacer"></div><div class="avatar" style="width:36px;height:36px;font-size:13px;">HR</div></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="num">8</div><div class="lbl">Pending applications</div></div>
+        <div class="kpi-card"><div class="num">14</div><div class="lbl">Appointments today</div></div>
+        <div class="kpi-card"><div class="num">96</div><div class="lbl">Active workers</div></div>
+        <div class="kpi-card"><div class="num" dir-ltr-force>PKR 186,400</div><div class="lbl">Commission this month</div></div>
+      </div>
+
+      <div class="section-title"><h2>Queues</h2></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+        <a href="#" data-goto="admin-queue" class="card card-hover" style="text-decoration:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">Applications needing review</strong>
+            <span class="chip chip-pending">8</span>
+          </div>
+          <p style="font-size:12px; margin-top:8px;">CNIC + credential checks, HR interviews pending decision.</p>
+        </a>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">Appointments awaiting response</strong>
+            <span class="chip chip-active">5</span>
+          </div>
+          <p style="font-size:12px; margin-top:8px;">Clients waiting on worker accept/reject.</p>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">Reviews flagged</strong>
+            <span class="chip chip-critical">2</span>
+          </div>
+          <p style="font-size:12px; margin-top:8px;">Awaiting moderation decision.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- =========================================================================
+     ADMIN VERIFICATION QUEUE
+     ========================================================================= -->
+<section class="screen" id="screen-admin-queue">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <nav>
+        <a href="#" data-goto="admin-dashboard">Dashboard</a>
+        <a class="active" href="#" onclick="return false">Applications</a>
+        <a href="#" onclick="return false">Verifications</a>
+        <a href="#" onclick="return false">Appointments</a>
+        <a href="#" onclick="return false">Requests</a>
+        <a href="#" onclick="return false">Workers</a>
+        <a href="#" onclick="return false">Reviews</a>
+        <a href="#" onclick="return false">Payments</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1 style="font-size:22px;">Application review queue</h1><div class="spacer"></div><span class="muted">8 pending</span></div>
+
+      <table class="data-table">
+        <thead><tr><th>Applicant</th><th>Category</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr id="queue-row-hassan">
+            <td class="row-name"><div class="avatar" style="width:32px;height:32px;font-size:11px;">HI</div>Hassan Iqbal</td>
+            <td>ICU Nurse</td>
+            <td class="muted">2 days ago</td>
+            <td><span class="chip chip-pending" id="queue-status-hassan"><svg class="icon"><use href="#i-clock"/></svg>Pending review</span></td>
+            <td><a href="#" data-goto="admin-review-detail" class="btn btn-outline btn-sm">Review</a></td>
+          </tr>
+          <tr>
+            <td class="row-name"><div class="avatar" style="width:32px;height:32px;font-size:11px;">MT</div>Mehwish Tariq</td>
+            <td>Housekeeper</td>
+            <td class="muted">1 day ago</td>
+            <td><span class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Pending review</span></td>
+            <td><a href="#" data-goto="admin-review-detail" class="btn btn-outline btn-sm">Review</a></td>
+          </tr>
+          <tr>
+            <td class="row-name"><div class="avatar" style="width:32px;height:32px;font-size:11px;">AC</div>Adeel Chaudhry</td>
+            <td>Caregiver</td>
+            <td class="muted">3 days ago</td>
+            <td><span class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Pending review</span></td>
+            <td><a href="#" data-goto="admin-review-detail" class="btn btn-outline btn-sm">Review</a></td>
+          </tr>
+          <tr>
+            <td class="row-name"><div class="avatar" style="width:32px;height:32px;font-size:11px;">SB</div>Sana Bashir</td>
+            <td>Nursing Attendant</td>
+            <td class="muted">5 hours ago</td>
+            <td><span class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Pending review</span></td>
+            <td><a href="#" data-goto="admin-review-detail" class="btn btn-outline btn-sm">Review</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+</section>
+
+<!-- =========================================================================
+     ADMIN APPLICATION REVIEW DETAIL
+     ========================================================================= -->
+<section class="screen" id="screen-admin-review-detail">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <nav>
+        <a href="#" data-goto="admin-dashboard">Dashboard</a>
+        <a class="active" href="#" data-goto="admin-queue">Applications</a>
+        <a href="#" onclick="return false">Verifications</a>
+        <a href="#" onclick="return false">Appointments</a>
+        <a href="#" onclick="return false">Requests</a>
+        <a href="#" onclick="return false">Workers</a>
+        <a href="#" onclick="return false">Reviews</a>
+        <a href="#" onclick="return false">Payments</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <a href="#" data-goto="admin-queue" class="back" style="margin-right:10px;"><svg class="icon"><use href="#i-chevron-left"/></svg></a>
+        <h1 style="font-size:20px;">Hassan Iqbal — ICU Nurse applicant</h1>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:start;">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500); margin-bottom:10px;">Documents</h4>
+            <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+              <span class="badge badge-category" style="background:var(--color-primary-100); border:none; color:var(--color-primary-700);">CNIC front</span>
+              <span class="badge badge-category">CNIC back</span>
+              <span class="badge badge-category">Selfie</span>
+              <span class="badge badge-category">PNC certificate</span>
+            </div>
+            <div style="background:var(--color-surface-100); border-radius:var(--radius-md); height:200px; display:flex; align-items:center; justify-content:center; color:var(--color-ink-500); font-size:12px;">
+              [ CNIC front — rendered in-viewer from a fresh signed URL ]
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:11px;">
+              <span class="trust-note" style="margin:0;"><svg class="icon"><use href="#i-shield-check"/></svg> Opened via a fresh short-TTL signed link — not downloadable, not copyable, never persisted.</span>
+              <span class="chip chip-pending" style="flex-shrink:0;"><svg class="icon"><use href="#i-clock"/></svg>Link expires in 4:52</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500); margin-bottom:6px;">Applicant summary</h4>
+            <p style="font-size:13px; margin:0;">CNIC: <span dir-ltr-force>00000-0000000-1</span> · Phone: <span dir-ltr-force>0300-0000002</span> · City: Lahore · Category: ICU Nurse · Experience: 4 years · Desired rate: <span dir-ltr-force>PKR 4,200/shift</span></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="font-size:13px; margin-bottom:10px;">CNIC verification</h4>
+            <select class="hint" style="width:100%; margin-bottom:8px; padding:8px; border-radius:8px; border:1.5px solid var(--color-ink-300);"><option>Manual e-Verisys</option><option>SMS 8009</option></select>
+            <select class="hint" style="width:100%; margin-bottom:8px; padding:8px; border-radius:8px; border:1.5px solid var(--color-ink-300);"><option>Match</option><option>No match</option><option>Inconclusive</option></select>
+            <button class="btn btn-outline btn-sm btn-block" onclick="recordCheck('cnic', this)">Record check</button>
+            <div id="log-cnic"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="font-size:13px; margin-bottom:10px;">Credential check (PNC registration)</h4>
+            <select class="hint" style="width:100%; margin-bottom:8px; padding:8px; border-radius:8px; border:1.5px solid var(--color-ink-300);"><option>PNC registration — valid</option><option>Not found</option></select>
+            <button class="btn btn-outline btn-sm btn-block" onclick="recordCheck('credential', this)">Record check</button>
+            <div id="log-credential"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <h4 style="font-size:13px; margin-bottom:10px;">HR interview outcome</h4>
+            <select class="hint" style="width:100%; margin-bottom:8px; padding:8px; border-radius:8px; border:1.5px solid var(--color-ink-300);"><option>Pass</option><option>Fail</option></select>
+            <button class="btn btn-outline btn-sm btn-block" onclick="recordCheck('interview', this)">Record outcome</button>
+            <div id="log-interview"></div>
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-primary btn-block" id="approveBtn" onclick="approveApplicant()" disabled>Approve</button>
+            <button class="btn btn-danger-outline btn-block" onclick="return false">Reject</button>
+          </div>
+          <p class="muted" id="approveHint" style="margin-top:8px;">Record all 3 checks above to enable Approve.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- =========================================================================
+     ADMIN — APPROVED CONFIRMATION
+     ========================================================================= -->
+<section class="screen" id="screen-admin-approved">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <nav>
+        <a href="#" data-goto="admin-dashboard">Dashboard</a>
+        <a class="active" href="#" data-goto="admin-queue">Applications</a>
+      </nav>
+    </aside>
+    <main class="admin-main" style="display:flex; align-items:center; justify-content:center;">
+      <div class="empty-state" style="max-width:420px;">
+        <svg class="icon center-illustration"><use href="#i-shield-check"/></svg>
+        <h2>Application approved</h2>
+        <p>Hassan Iqbal has been notified and can now set up his password. His profile will go live in the ICU Nurse directory once he completes his profile.</p>
+        <a href="#" data-goto="admin-queue" class="btn btn-primary btn-lg" style="margin-top:12px;">Back to queue</a>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- =========================================================================
+     APP-14  REQUEST PERMANENT STAFF
+     ========================================================================= -->
+<section class="screen" id="screen-request-permanent">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="client-dashboard" class="back"><svg class="icon chevron-dir"><use href="#i-chevron-left"/></svg></a>
+      <h1>Request permanent staff</h1>
+    </div>
+    <div class="app-content">
+      <p class="muted" style="margin-bottom:16px;">Tell us who you need. Our placement team proposes vetted candidates within 3–5 business days.</p>
+
+      <div class="field"><label>Who is this for?</label><input type="text" placeholder="e.g. my mother, our office" value="My father (recovery care)"></div>
+      <div class="field"><label>Relationship to you</label><input type="text" value="Parent"></div>
+      <div class="field"><label>Category</label>
+        <select><option>Caregiver</option><option>Nursing Attendant</option><option>Housekeeper</option><option>Governess</option><option>Office Assistant</option></select>
+      </div>
+      <div class="field"><label>Address / area</label><textarea>House 12, Street 4, DHA Phase 5, Lahore</textarea></div>
+      <div class="field"><label>Preferred Muhafiz <span class="hint" style="display:inline;">(optional)</span></label>
+        <input type="text" placeholder="Search by name — or leave blank and we'll propose candidates">
+        <div class="hint">Leave blank and we'll propose candidates for you.</div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label>Salary min (PKR/month)</label><input type="number" value="45000" dir-ltr-force></div>
+        <div class="field"><label>Salary max (PKR/month)</label><input type="number" value="60000" dir-ltr-force></div>
+      </div>
+      <div class="field"><label>Desired start date</label><input type="date" value="2026-08-01"></div>
+      <div class="field"><label>Notes / requirements</label><textarea placeholder="e.g. live-in, female only, experience with elderly, references required">Prefer female, live-out, experience with post-surgical elderly care.</textarea></div>
+
+      <a href="#" data-goto="request-submitted" class="btn btn-primary btn-block btn-lg" style="margin-top:6px;">Submit request</a>
+    </div>
+  </div></div>
+</section>
+
+<!-- APP-14 (submitted) -->
+<section class="screen" id="screen-request-submitted">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-content" style="padding-top:60px;">
+      <div class="empty-state">
+        <svg class="icon center-illustration"><use href="#i-users"/></svg>
+        <h2>Your request is with our placement team</h2>
+        <p>We'll propose matching candidates within 3–5 business days. You'll be notified as each candidate is proposed.</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+          <a href="#" data-goto="client-dashboard" class="btn btn-primary btn-lg">View in dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-15  SPECIAL-JOB REQUEST
+     ========================================================================= -->
+<section class="screen" id="screen-special-job">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="client-dashboard" class="back"><svg class="icon chevron-dir"><use href="#i-chevron-left"/></svg></a>
+      <h1>Special job request</h1>
+    </div>
+    <div class="app-content">
+      <p class="muted" style="margin-bottom:16px;">Need something that doesn't fit the usual categories? Describe it and our team will match you or reach out for more details.</p>
+
+      <div class="field"><label>Job title / summary</label><input type="text" placeholder="e.g. Overnight attendant for 3 nights" value="Overnight attendant, 3 nights"></div>
+      <div class="field"><label>Category</label>
+        <select><option>Other / not sure</option><option>Healthcare</option><option>Home &amp; Office Staff</option></select>
+      </div>
+      <div class="field"><label>Describe what you need</label>
+        <textarea placeholder="Describe what you need help with — our team will match you or reach out for more details.">Need an experienced attendant for 3 consecutive overnight shifts (8pm–8am) for my mother, who is recovering from surgery. Comfort with mobility support required.</textarea>
+      </div>
+      <div class="field"><label>Preferred timeline</label>
+        <select><option>ASAP</option><option>Within a week</option><option>Flexible</option></select>
+      </div>
+      <div class="field"><label>Budget range <span class="hint" style="display:inline;">(optional)</span></label><input type="text" placeholder="e.g. PKR 4,000–5,000 per night" value="PKR 4,000–5,000 / night"></div>
+
+      <a href="#" data-goto="request-submitted" class="btn btn-primary btn-block btn-lg" style="margin-top:6px;">Submit request</a>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-18  CLIENT APPOINTMENT DETAIL (timeline + payment + rate prompt)
+     ========================================================================= -->
+<section class="screen" id="screen-client-appointment">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="client-dashboard" class="back"><svg class="icon chevron-dir"><use href="#i-chevron-left"/></svg></a>
+      <h1>Appointment</h1>
+    </div>
+    <div class="app-content">
+      <div class="card" style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <div class="avatar" style="width:44px;height:44px; font-size:14px;">RP</div>
+        <div style="flex:1;"><strong style="font-size:14px;">Rukhsana Parveen</strong><div class="muted">Nursing Attendant · 18 Jul, 9:00 AM – 9:00 PM</div></div>
+        <span class="chip chip-verified"><svg class="icon"><use href="#i-check-circle"/></svg>Completed</span>
+      </div>
+
+      <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500);">Shift timeline</h4>
+      <ul class="timeline" style="margin:12px 0 8px;">
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Requested</div><div class="t-time">17 Jul · 2:14 PM</div></div></li>
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Accepted</div><div class="t-time">17 Jul · 4:02 PM</div></div></li>
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-map-pin"/></svg></span><div><div class="t-label">On the way</div><div class="t-time">18 Jul · 8:31 AM</div></div></li>
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-map-pin"/></svg></span><div><div class="t-label">Arrived</div><div class="t-time">18 Jul · 8:58 AM · near DHA Phase 5</div></div></li>
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Checked out</div><div class="t-time">18 Jul · 9:04 PM</div></div></li>
+        <li class="now"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Completed</div><div class="t-time">Awaiting your payment confirmation</div></div></li>
+      </ul>
+
+      <div class="card status-bar-left pending" style="margin:14px 0;">
+        <h4 style="font-size:13px; margin-bottom:4px;">Payment</h4>
+        <p style="font-size:13px; margin-bottom:10px;">Rukhsana marked this <strong>paid via Cash</strong> on 18 Jul — <span dir-ltr-force>PKR 3,800</span>.</p>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary btn-sm" onclick="return false">Confirm payment</button>
+          <button class="btn btn-ghost btn-sm" onclick="return false">Dispute</button>
+        </div>
+      </div>
+
+      <div class="card status-bar-left verified" style="margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong style="font-size:13px;">How was your experience?</strong><div class="muted">Your review helps other Lahore families.</div></div>
+          <button class="btn btn-accent btn-sm" onclick="openRate()">Rate</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-20  WORKER DASHBOARD (live LTR/RTL toggle + Urdu-paired labels)
+     ========================================================================= -->
+<section class="screen" id="screen-worker-dashboard">
+  <div class="app-wrap"><div class="phone-shell" id="worker-shell">
+    <div class="app-topbar">
+      <div class="avatar" style="width:32px;height:32px; font-size:12px;">HI</div>
+      <h1 id="wk-greeting">Good afternoon, Hassan</h1>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language and direction">
+        <button id="wk-en" class="on" onclick="setWorkerLang('en')">EN</button>
+        <button id="wk-ur" onclick="setWorkerLang('ur')" style="font-family:var(--font-urdu-ui);">اردو</button>
+      </div>
+    </div>
+    <div class="app-content" id="worker-content">
+      <div class="section-title"><h2 id="wk-sec-requests">New requests</h2></div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+          <div style="display:flex; gap:10px;">
+            <div class="avatar" style="width:40px;height:40px; font-size:13px;">ZB</div>
+            <div><strong style="font-size:13px;">Zainab Bibi · Nursing Attendant</strong><div class="muted">Tomorrow · <span dir-ltr-force>9:00 AM – 9:00 PM</span> · DHA Phase 5</div></div>
+          </div>
+          <span class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg><span id="wk-chip-req">Requested</span></span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary btn-stack" style="flex:1;"><span id="wk-accept-main">Accept</span><span class="cap" id="wk-accept-cap">قبول کریں</span></button>
+          <button class="btn btn-danger-outline btn-stack" style="flex:1;"><span id="wk-reject-main">Reject</span><span class="cap" id="wk-reject-cap">مسترد کریں</span></button>
+        </div>
+      </div>
+
+      <div class="section-title"><h2 id="wk-sec-today">Today's shifts</h2></div>
+      <div class="card status-bar-left active card-hover" onclick="goTo('worker-appointment')" style="cursor:pointer; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar" style="width:40px;height:40px; font-size:13px;">AK</div>
+            <div><strong style="font-size:13px;">Abdul Karim</strong><div class="muted"><span dir-ltr-force>2:00 PM – 8:00 PM</span> · Gulberg</div></div>
+          </div>
+          <span class="chip chip-active"><span id="wk-chip-prog">In progress</span></span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="kpi-card"><div class="lbl" id="wk-earn-lbl">This week</div><div class="num" dir-ltr-force>PKR 14,200</div></div>
+        <div class="kpi-card"><div class="lbl" id="wk-rate-lbl">Your rating</div><div class="num" dir-ltr-force>4.7 <span style="font-size:13px;color:var(--color-ink-500);">(28)</span></div></div>
+      </div>
+    </div>
+    <div class="bottom-tabs" id="worker-tabs">
+      <div class="tab active"><svg class="icon"><use href="#i-home"/></svg><span class="tl">Dashboard</span></div>
+      <div class="tab"><svg class="icon"><use href="#i-calendar"/></svg><span class="tl">Requests</span></div>
+      <div class="tab"><svg class="icon"><use href="#i-clock"/></svg><span class="tl">Shifts</span></div>
+      <div class="tab"><svg class="icon"><use href="#i-briefcase"/></svg><span class="tl">Earnings</span></div>
+      <div class="tab"><svg class="icon"><use href="#i-user"/></svg><span class="tl">Profile</span></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-22  WORKER SHIFT DETAIL — CHECK-IN / CHECK-OUT
+     ========================================================================= -->
+<section class="screen" id="screen-worker-appointment">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="worker-dashboard" class="back"><svg class="icon chevron-dir"><use href="#i-chevron-left"/></svg></a>
+      <h1>Shift</h1>
+    </div>
+    <div class="app-content">
+      <div class="card" style="margin-bottom:14px;">
+        <strong style="font-size:14px;">Abdul Karim</strong>
+        <p style="font-size:13px; margin:4px 0;"><svg class="icon" style="width:12px;height:12px;display:inline;vertical-align:-2px;"><use href="#i-map-pin"/></svg> House 8, Street 2, Gulberg III, Lahore</p>
+        <div style="background:var(--color-surface-100); border-radius:var(--radius-md); height:120px; display:flex; align-items:center; justify-content:center; color:var(--color-ink-500); font-size:12px;">[ static map-pin preview — no live tracking ]</div>
+      </div>
+
+      <h4 style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink-500);">Progress</h4>
+      <ul class="timeline" id="worker-timeline" style="margin:12px 0;">
+        <li class="done"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Accepted</div><div class="t-time">Today · 11:20 AM</div></div></li>
+        <li class="now" id="tl-onway"><span class="node"><svg class="icon"><use href="#i-map-pin"/></svg></span><div><div class="t-label">On my way <span class="urdu-pair">/ روانہ</span></div><div class="t-time" id="tl-onway-time">Tap the button below when you set off</div></div></li>
+        <li class="pending" id="tl-arrived"><span class="node"><svg class="icon"><use href="#i-map-pin"/></svg></span><div><div class="t-label">Arrived <span class="urdu-pair">/ پہنچ گئے</span></div></div></li>
+        <li class="pending" id="tl-out"><span class="node"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><div class="t-label">Checked out <span class="urdu-pair">/ رخصت</span></div></div></li>
+      </ul>
+
+      <button class="btn btn-primary btn-block btn-lg btn-stack" id="shift-action" onclick="advanceShift(this)"><span>I'm on my way</span><span class="cap">روانہ ہو گیا</span></button>
+      <p class="trust-note" style="justify-content:center;"><svg class="icon"><use href="#i-map-pin"/></svg> Your approximate location is captured as a trust stamp. Works even if you decline location.</p>
+
+      <div class="card" style="margin-top:14px;">
+        <h4 style="font-size:13px; margin-bottom:8px;">Payment</h4>
+        <button class="btn btn-outline btn-sm btn-block" onclick="return false">Mark as paid</button>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-17  VIDEO INTERVIEW — lobby + in-call with PECA recording consent
+     ========================================================================= -->
+<section class="screen" id="screen-interview">
+  <div class="app-wrap"><div class="phone-shell">
+    <div class="app-topbar">
+      <a href="#" data-goto="worker-profile" class="back"><svg class="icon chevron-dir"><use href="#i-chevron-left"/></svg></a>
+      <h1>Interview with Nusrat Bibi</h1>
+    </div>
+    <div class="app-content">
+      <!-- always-visible recording indicator (never ambiguous) -->
+      <div id="rec-indicator" class="chip chip-neutral" style="margin-bottom:14px;">
+        <span id="rec-dot" style="width:8px;height:8px;border-radius:50%;background:#fff;display:inline-block;"></span>
+        <span id="rec-indicator-text">Not recorded</span>
+      </div>
+
+      <!-- device check -->
+      <div class="card" style="margin-bottom:14px;">
+        <div style="background:var(--color-ink-900); border-radius:var(--radius-md); height:150px; display:flex; align-items:center; justify-content:center; color:#9FC1AF; font-size:12px; margin-bottom:10px;">[ Daily.co Prebuilt embed — camera preview ]</div>
+        <div style="display:flex; gap:14px; font-size:12px; color:var(--color-ink-500);">
+          <span>Camera: <strong style="color:var(--color-verified);">ready</strong></span>
+          <span>Mic level: <strong style="color:var(--color-verified);">good</strong></span>
+        </div>
+      </div>
+
+      <!-- recording consent panel (PECA — architecture security-and-privacy.md §3) -->
+      <div class="card" style="margin-bottom:14px;">
+        <h4 style="font-size:13px; margin-bottom:4px;">Recording consent</h4>
+        <p style="font-size:12px; margin-bottom:10px;">Recording is <strong>off by default</strong>. It can start only when <strong>both</strong> people agree, and either person can revoke at any time — recording stops immediately.</p>
+
+        <label class="check-row" style="align-items:flex-start; margin-bottom:12px;">
+          <input type="checkbox" id="rec-request" onchange="updateConsent()">
+          <span>Request that this interview be recorded <span class="hint" style="display:block;">Policy v1.3 · consent stored per participant</span></span>
+        </label>
+
+        <div id="rec-parties" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px dashed var(--color-ink-300);">
+            <span style="font-size:13px;">You (Ayesha)</span>
+            <span id="party-client" class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Awaiting consent</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px dashed var(--color-ink-300);">
+            <span style="font-size:13px;">Nusrat Bibi (Muhafiz)</span>
+            <span id="party-worker" class="chip chip-pending"><svg class="icon"><use href="#i-clock"/></svg>Awaiting consent</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn btn-primary btn-sm" id="btn-client-agree" onclick="agreeParty('client')">I agree to record</button>
+            <button class="btn btn-outline btn-sm" id="btn-worker-agree" onclick="agreeParty('worker')">Simulate Muhafiz agrees</button>
+          </div>
+          <button class="btn btn-danger-outline btn-sm btn-block" id="btn-revoke" style="margin-top:8px; display:none;" onclick="revokeConsent()">Revoke consent &amp; stop recording</button>
+        </div>
+      </div>
+
+      <a href="#" class="btn btn-primary btn-block btn-lg" onclick="return false">Join now</a>
+      <a href="#" data-goto="worker-profile" class="btn btn-ghost btn-block" style="margin-top:6px;">Leave</a>
+    </div>
+  </div></div>
+</section>
+
+<!-- =========================================================================
+     APP-29  ADMIN — CATEGORY / SUBCATEGORY MANAGEMENT (FR-14)
+     ========================================================================= -->
+<section class="screen" id="screen-admin-categories">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="logo"><svg class="icon"><use href="#i-shield-check"/></svg> Mehfooz Ghar</div>
+      <nav>
+        <a href="#" data-goto="admin-dashboard">Dashboard</a>
+        <a href="#" data-goto="admin-queue">Applications</a>
+        <a href="#" onclick="return false">Verifications</a>
+        <a href="#" onclick="return false">Appointments</a>
+        <a href="#" onclick="return false">Requests</a>
+        <a href="#" onclick="return false">Workers</a>
+        <a href="#" onclick="return false">Reviews</a>
+        <a href="#" onclick="return false">Payments</a>
+        <a class="active" href="#" onclick="return false">Categories</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-topbar"><h1 style="font-size:22px;">Categories &amp; subcategories</h1><div class="spacer"></div><button class="btn btn-primary btn-sm" onclick="return false">+ Add subcategory</button></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <svg class="icon" style="color:var(--color-primary-700);"><use href="#i-heart-pulse"/></svg>
+            <h3 style="font-size:15px; margin:0;">Healthcare</h3>
+            <span class="badge badge-category" style="margin-inline-start:auto;">family: healthcare</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Subcategory</th><th>Slug</th><th>Active workers</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>ICU Nurse</td><td class="muted">icu-nurse</td><td>12</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+              <tr><td>Nursing Attendant</td><td class="muted">nursing-attendant</td><td>24</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+              <tr><td>Caregiver</td><td class="muted">caregiver</td><td>31</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+              <tr><td>Physiotherapist</td><td class="muted">physiotherapist</td><td>9</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <svg class="icon" style="color:var(--color-primary-700);"><use href="#i-briefcase"/></svg>
+            <h3 style="font-size:15px; margin:0;">Home &amp; Office Staff</h3>
+            <span class="badge badge-category" style="margin-inline-start:auto;">family: domestic_office</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Subcategory</th><th>Slug</th><th>Active workers</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Housekeeper</td><td class="muted">housekeeper</td><td>18</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+              <tr><td>Office Assistant</td><td class="muted">office-assistant</td><td>7</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+              <tr><td>Governess</td><td class="muted">governess</td><td>5</td><td><button class="btn btn-ghost btn-sm" onclick="return false">Edit</button></td></tr>
+            </tbody>
+          </table>
+          <p class="muted" style="margin-top:10px;">Subcategories are never hard-deleted (workers reference them) — deactivate instead to hide from browse. Every change writes an <code>admin_actions</code> audit row.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+</div><!-- /.stage -->
+
+<!-- =========================================================================
+     APP-19  RATE & REVIEW MODAL
+     ========================================================================= -->
+<div class="modal-scrim" id="rate-scrim" onclick="if(event.target===this)closeRate()">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeRate()" aria-label="Close">&times;</button>
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+      <div class="avatar" style="width:48px;height:48px; font-size:15px;">RP</div>
+      <div><h3 style="font-size:17px; margin:0;">Rate Rukhsana Parveen</h3><div class="muted">Nursing Attendant · shift on 18 Jul</div></div>
+    </div>
+
+    <div class="star-input" id="rate-stars" role="radiogroup" aria-label="Rating out of 5">
+      <svg class="icon" data-v="1" onclick="setStars(1)"><use href="#i-star"/></svg>
+      <svg class="icon" data-v="2" onclick="setStars(2)"><use href="#i-star"/></svg>
+      <svg class="icon" data-v="3" onclick="setStars(3)"><use href="#i-star"/></svg>
+      <svg class="icon" data-v="4" onclick="setStars(4)"><use href="#i-star"/></svg>
+      <svg class="icon" data-v="5" onclick="setStars(5)"><use href="#i-star"/></svg>
+    </div>
+    <div class="muted" id="rate-word" style="margin:6px 0 16px;">Tap a star to rate</div>
+
+    <div class="field"><label>Tell other families about your experience</label>
+      <textarea placeholder="What went well? Anything they should know?"></textarea>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+      <button class="tag-chip" onclick="this.classList.toggle('on')">Punctual</button>
+      <button class="tag-chip" onclick="this.classList.toggle('on')">Gentle with patient</button>
+      <button class="tag-chip" onclick="this.classList.toggle('on')">Professional</button>
+      <button class="tag-chip" onclick="this.classList.toggle('on')">Great communication</button>
+    </div>
+
+    <button class="btn btn-primary btn-block btn-lg" id="rate-submit" disabled onclick="closeRate()">Submit review</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:6px;" onclick="closeRate()">Skip for now</button>
+  </div>
+</div>
+
+<script>
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var target = document.getElementById('screen-' + id);
+  if(target){ target.classList.add('active'); }
+  var jump = document.getElementById('jump');
+  if(jump){ jump.value = id; }
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click', function(e){
+  var trigger = e.target.closest('[data-goto]');
+  if(trigger){
+    e.preventDefault();
+    goTo(trigger.getAttribute('data-goto'));
+  }
+});
+
+// Admin review-detail: gate the Approve button behind all 3 checks being recorded (demo of screen-specs.md APP-25's live re-evaluation gate)
+var checksRecorded = { cnic:false, credential:false, interview:false };
+function recordCheck(type, btnEl){
+  checksRecorded[type] = true;
+  btnEl.disabled = true;
+  btnEl.textContent = 'Recorded ✓';
+  var log = document.getElementById('log-' + type);
+  var entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = '<svg class="icon"><use href="#i-check-circle"/></svg><span>Recorded by HR — ' + new Date().toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}) + ' — insert-only audit row</span>';
+  log.appendChild(entry);
+
+  var allDone = checksRecorded.cnic && checksRecorded.credential && checksRecorded.interview;
+  var approveBtn = document.getElementById('approveBtn');
+  var hint = document.getElementById('approveHint');
+  if(allDone){
+    approveBtn.disabled = false;
+    hint.textContent = 'All checks passed — ready to approve.';
+  } else {
+    var missing = [];
+    if(!checksRecorded.cnic) missing.push('CNIC');
+    if(!checksRecorded.credential) missing.push('credential');
+    if(!checksRecorded.interview) missing.push('HR interview');
+    hint.textContent = 'Missing: ' + missing.join(', ') + '.';
+  }
+}
+
+function approveApplicant(){
+  var chip = document.getElementById('queue-status-hassan');
+  if(chip){
+    chip.className = 'chip chip-verified';
+    chip.innerHTML = '<svg class="icon"><use href="#i-shield-check"/></svg>Approved';
+  }
+  var row = document.getElementById('queue-row-hassan');
+  if(row){ row.style.opacity = '0.6'; }
+  goTo('admin-approved');
+}
+
+/* ---- APP-19 rate & review modal ---- */
+function openRate(){ document.getElementById('rate-scrim').classList.add('open'); }
+function closeRate(){ document.getElementById('rate-scrim').classList.remove('open'); }
+var RATE_WORDS = ['','Poor','Fair','Good','Very good','Excellent'];
+function setStars(n){
+  document.querySelectorAll('#rate-stars .icon').forEach(function(s){
+    s.classList.toggle('lit', parseInt(s.getAttribute('data-v'),10) <= n);
+  });
+  document.getElementById('rate-word').textContent = n + ' / 5 — ' + RATE_WORDS[n];
+  document.getElementById('rate-submit').disabled = (n < 1);
+}
+
+/* ---- APP-20 worker dashboard live LTR/RTL + label-priority toggle ---- */
+var WK = {
+  en:{ dir:'ltr', greeting:'Good afternoon, Hassan', requests:'New requests', today:"Today's shifts",
+       acceptMain:'Accept', acceptCap:'قبول کریں', rejectMain:'Reject', rejectCap:'مسترد کریں',
+       chipReq:'Requested', chipProg:'In progress', earn:'This week', rate:'Your rating',
+       tabs:['Dashboard','Requests','Shifts','Earnings','Profile'] },
+  ur:{ dir:'rtl', greeting:'خوش آمدید، حسن', requests:'نئی درخواستیں', today:'آج کی شفٹیں',
+       acceptMain:'قبول کریں', acceptCap:'Accept', rejectMain:'مسترد کریں', rejectCap:'Reject',
+       chipReq:'درخواست', chipProg:'جاری ہے', earn:'اس ہفتے', rate:'آپ کی ریٹنگ',
+       tabs:['ڈیش بورڈ','درخواستیں','شفٹیں','آمدنی','پروفائل'] }
+};
+function setWorkerLang(mode){
+  var m = WK[mode];
+  document.getElementById('worker-content').setAttribute('dir', m.dir);
+  document.getElementById('worker-tabs').setAttribute('dir', m.dir);
+  var g = document.getElementById('wk-greeting');
+  g.textContent = m.greeting;
+  g.style.fontFamily = mode==='ur' ? 'var(--font-urdu-ui)' : '';
+  document.getElementById('wk-sec-requests').textContent = m.requests;
+  document.getElementById('wk-sec-today').textContent = m.today;
+  document.getElementById('wk-accept-main').textContent = m.acceptMain;
+  document.getElementById('wk-accept-cap').textContent = m.acceptCap;
+  document.getElementById('wk-reject-main').textContent = m.rejectMain;
+  document.getElementById('wk-reject-cap').textContent = m.rejectCap;
+  document.getElementById('wk-chip-req').textContent = m.chipReq;
+  document.getElementById('wk-chip-prog').textContent = m.chipProg;
+  document.getElementById('wk-earn-lbl').textContent = m.earn;
+  document.getElementById('wk-rate-lbl').textContent = m.rate;
+  // primary label font: Urdu leads in RTL, English caption stays small
+  ['wk-accept-main','wk-reject-main'].forEach(function(id){
+    document.getElementById(id).style.fontFamily = mode==='ur' ? 'var(--font-urdu-ui)' : '';
+  });
+  document.querySelectorAll('#worker-tabs .tl').forEach(function(el,i){
+    el.textContent = m.tabs[i];
+    el.style.fontFamily = mode==='ur' ? 'var(--font-urdu-ui)' : '';
+  });
+  document.getElementById('wk-en').classList.toggle('on', mode==='en');
+  document.getElementById('wk-ur').classList.toggle('on', mode==='ur');
+}
+
+/* ---- APP-22 worker shift check-in / check-out progression ---- */
+var SHIFT_STEPS = [
+  { main:"I'm on my way", cap:'روانہ ہو گیا', node:'tl-onway',   nextLabel:'Arrived' },
+  { main:'I have arrived', cap:'پہنچ گیا',    node:'tl-arrived', nextLabel:'Checked out' },
+  { main:'Check out',      cap:'رخصت',        node:'tl-out',     nextLabel:null }
+];
+var shiftIdx = 0;
+function advanceShift(btn){
+  var step = SHIFT_STEPS[shiftIdx];
+  var li = document.getElementById(step.node);
+  if(li){
+    li.className = 'done';
+    var t = li.querySelector('.t-time');
+    var stamp = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    if(t){ t.textContent = 'Today · ' + stamp + ' · captured near Gulberg III'; }
+    else { li.querySelector('div').insertAdjacentHTML('beforeend','<div class="t-time">Today · '+stamp+' · captured near Gulberg III</div>'); }
+  }
+  shiftIdx++;
+  if(shiftIdx < SHIFT_STEPS.length){
+    var nxt = SHIFT_STEPS[shiftIdx];
+    var nxtLi = document.getElementById(nxt.node);
+    if(nxtLi){ nxtLi.className = 'now'; }
+    btn.querySelector('span:first-child').textContent = nxt.main;
+    btn.querySelector('.cap').textContent = nxt.cap;
+  } else {
+    btn.disabled = true;
+    btn.querySelector('span:first-child').textContent = 'Shift complete';
+    btn.querySelector('.cap').textContent = 'شفٹ مکمل';
+  }
+}
+
+/* ---- APP-17 recording consent (PECA: off by default, both must agree, revocable) ---- */
+var consent = { client:false, worker:false };
+function setParty(id, agreed){
+  var el = document.getElementById('party-' + id);
+  if(agreed){ el.className = 'chip chip-verified'; el.innerHTML = '<svg class="icon"><use href="#i-shield-check"/></svg>Agreed'; }
+  else { el.className = 'chip chip-pending'; el.innerHTML = '<svg class="icon"><use href="#i-clock"/></svg>Awaiting consent'; }
+}
+function renderRecording(){
+  var both = consent.client && consent.worker;
+  var ind = document.getElementById('rec-indicator');
+  var dot = document.getElementById('rec-dot');
+  var txt = document.getElementById('rec-indicator-text');
+  var revoke = document.getElementById('btn-revoke');
+  if(both){
+    ind.className = 'chip chip-critical';
+    dot.style.background = '#fff';
+    txt.textContent = 'Recording';
+    revoke.style.display = 'block';
+  } else {
+    ind.className = 'chip chip-neutral';
+    txt.textContent = document.getElementById('rec-request').checked ? 'Not recorded — awaiting consent' : 'Not recorded';
+    revoke.style.display = 'none';
+  }
+}
+function updateConsent(){
+  var requested = document.getElementById('rec-request').checked;
+  document.getElementById('rec-parties').style.display = requested ? 'block' : 'none';
+  if(!requested){ consent.client = false; consent.worker = false; setParty('client',false); setParty('worker',false); }
+  renderRecording();
+}
+function agreeParty(id){
+  consent[id] = true; setParty(id, true);
+  document.getElementById('btn-' + id + '-agree').disabled = true;
+  renderRecording();
+}
+function revokeConsent(){
+  consent.client = false; consent.worker = false;
+  setParty('client', false); setParty('worker', false);
+  document.getElementById('btn-client-agree').disabled = false;
+  document.getElementById('btn-worker-agree').disabled = false;
+  renderRecording();
+}
+</script>
+
+</body>
+</html>
