@@ -11,7 +11,7 @@ A web platform for Pakistan that connects families and organisations with **veri
 - **Booking types:** temporary/hourly appointments; requests for permanent staff; special-job requests.
 - **Launch city:** Lahore. Karachi and Islamabad later.
 
-It began as my 2023 final-year project (team of three) and is being rebuilt as a production-grade product. History: [ORIGINAL_PROJECT.md](ORIGINAL_PROJECT.md). Rebuild decisions: [RECONSTRUCTION_LOG.md](RECONSTRUCTION_LOG.md).
+It began as my 2023 final-year project, which I led (team of three). It is not deployed anywhere. **This repository exists so the project can be recreated from a clean clone** with better architecture, functional and non-functional requirements, and UI/UX. History: [ORIGINAL_PROJECT.md](ORIGINAL_PROJECT.md). Rebuild decisions: [RECONSTRUCTION_LOG.md](RECONSTRUCTION_LOG.md).
 
 ## 2. Who uses it
 

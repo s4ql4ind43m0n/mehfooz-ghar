@@ -2,8 +2,8 @@
 
 A platform for hiring **verified home-care and domestic workers** in Pakistan: nurses, caregivers, nannies, housekeepers. Workers can't simply sign up and take jobs. They apply, the HR team checks their identity and credentials and interviews them, and only approved workers can be booked.
 
-**Origin:** my final-year project at FAST-NUCES Lahore (2023, team of three). I built the original React front end.\
-**Now:** being rebuilt as a production-grade product. The database layer, with access rules enforced in Postgres, is implemented and tested. The web app is the next milestone.
+**Origin:** my final-year project at FAST-NUCES Lahore (2023). I led a team of three as product owner, solution architect, database designer, UI/UX designer and full-stack developer.\
+**Now:** this repository is the blueprint to recreate it from a clean clone, with a better architecture, requirements and UX. The database layer, with access rules enforced in Postgres, is implemented and tested. The web app is the next milestone.
 
 <img src="design/screenshots/mkt-home.png" alt="Design prototype home page: 'Hire home care and home staff you can actually trust', with verified, interviewed and rated trust points and healthcare and home-staff categories" width="900">
 
@@ -77,7 +77,7 @@ The suite builds a fresh database, applies every migration and the seed data, an
 | --- | --- | --- |
 | Front end | React 18 SPA (CRA), MUI, Bootstrap | Next.js + TypeScript + Tailwind (planned) |
 | Data | Firebase, mostly static JSON in the final build | Postgres on Supabase, 30-table relational model |
-| Access control | None in the repository | Row-level security, tested |
+| Access control | Role-based routing in React (Firebase Auth had no user groups) | Roles enforced in Postgres row-level security, tested |
 | Interviews | Redirect to Google Meet | Embedded Daily.co rooms with recorded consent (planned) |
 | Monitoring of workers | Proposed: live phone camera, GPS route tracking | Phase 2 only, opt-in per booking, all-party consent, 30-day retention |
 | Tests / CI | Default CRA test | pytest against Postgres 17; GitHub Actions |

@@ -17,11 +17,13 @@ Labels: **Verified** (in the FYP report or the original source code) · **Inferr
 
 ## My role
 
-- Built the React front end in the original repository (all commits are under my account) — **Verified**.
-- Edited the final report document — **Inferred** (the exported file is named after me).
-- Product idea, requirements, UI/UX design in Figma, architecture and technology choices — **User-stated**. The report is co-authored, so it does not separate individual contributions.
+I was the **team lead**. I conceived the product and covered database design, solution architecture, UI/UX design, and front- and back-end development, and I advised the other team members on their parts — **User-stated**.
 
-I already had about two years of professional full-stack experience when the project started — **User-stated**.
+Supporting evidence:
+- Every commit in the original source repository is under my account — **Verified**.
+- The exported report file is named after me ("saqlain edit mg.docx") — **Verified**; that I edited the final report is **Inferred**.
+
+The report is co-authored and does not break down individual contributions. I already had about two years of professional full-stack experience when the project started — **User-stated**.
 
 ## The problem it addressed (Verified, report ch. 1–2)
 
@@ -55,7 +57,7 @@ Families in Pakistan who need care for elderly, ill or young relatives rely on w
 | Layer | Choice | Evidence |
 | --- | --- | --- |
 | UI | React 18.2 (Create React App 5), react-router 6, MUI 5 + MUI X Data Grid, Bootstrap 5, MDB UI Kit, styled-components, Sass, Font Awesome | `package.json` |
-| Data | Firebase 9 (report: "Firebase Database", NoSQL, chosen for easy CRUD and hosting) | `firebase-config.js`; report §5.1.10 |
+| Data | Firebase 9: Authentication (email/password), Cloud Firestore, Cloud Storage (report: NoSQL, chosen for easy CRUD and hosting) | `firebase-config.js`; report §5.1.10 |
 | HTTP | axios; jsonwebtoken / jwt-decode listed (use not confirmed) | `package.json` |
 | Video | Google Meet, by redirect | report §5.1.6 |
 | Maps | Google Maps API (proposed) | report §3.2.2 |
@@ -65,9 +67,20 @@ Families in Pakistan who need care for elderly, ill or young relatives rely on w
 
 Architecture in the report: MVC (high- and low-level diagrams), an architectural context diagram, a class diagram, sequence diagrams and an ER diagram (report ch. 4–5). Those diagrams are not reproduced here; the rebuilt data model is in [system-design/erd.md](system-design/erd.md).
 
+## Access control in the original (Verified from source)
+
+Firebase Authentication had no built-in user groups or roles, so I implemented role-based access in the React app:
+- separate sign-up and sign-in flows for clients and workers, with workers choosing a category at sign-up;
+- the admin was recognised by comparing the signed-in email with one designated admin address, then routed to the admin pages;
+- role-specific routes for the admin panel, user lists by type and employee forms.
+
+A route guard (`RequireAuth`) existed but was commented out in the last commit.
+
+**Lesson carried into the rebuild:** client-side checks decide what the UI shows, but they cannot protect data. The Firebase web config is public by design, so anyone could call Firestore directly. Firebase's own answer is custom claims set with the Admin SDK and enforced in Security Rules; neither is in the repository. The rebuild enforces roles in the database (row-level security keyed on a server-minted `user_role` claim) and tests them.
+
 ## What the original did not have
 
-No back-end API, no real authentication flow in the final commit, no database security rules in the repository, no automated tests beyond the Create React App default, no CI, no video or GPS integration.
+No back-end API, no server-side role enforcement (no custom claims, no Firestore or Storage security rules in the repository), no automated tests beyond the Create React App default, no CI, no video or GPS integration.
 
 ## Known issues in the original artefacts
 
