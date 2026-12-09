@@ -13,7 +13,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | 4.1.3 Muhafiz for particular jobs | Apply for a specific job of one's choice | Special-job applications linked to a specific request | `special_job_applications` | DB Built (closed until UI ships), UI Designed |
 | 4.1.4 Request a Muhafiz | Suggest the most suitable worker by area and need | Directory filtered by service, city and area; ranking by rating and fit; permanent-staff requests with HR-proposed candidates | `worker_public_profiles`, `permanent_staff_requests` | DB **Built**, UI Designed |
 | 4.1.5 Filter available Muhafiz | Filter by the customer's criteria | Filters for service, area, gender, rating, availability | [screen-specs](../design/screen-specs.md) | Designed |
-| 4.1.6 Feedback and ratings | Rate and review hired workers; rank by rating | One review per completed booking, by its client only; rating average maintained in the database; moderation | `submit_review()` | **Built** |
+| 4.1.6 Feedback and ratings | Rate and review hired workers; rank by rating | One review per completed booking, by its client only; rating average maintained in the database; moderation | `submit_review()`, review form on `/dashboard` | **Built** |
 | 4.1.7 Online surveillance (optional) | Customer watches the worker's activity by phone during the job | Opt-in live session per booking, started only after the worker and client consent; visible indicator; no hidden monitoring | `consents`, `recordings`, [security-and-privacy](architecture/security-and-privacy.md) | Designed |
 
 ## 2. Functional requirements (report §4.2)
@@ -32,7 +32,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | 4.1.12 Route tracking | Arrival tracking from shift events; continuous tracking only with the worker's consent and only during the shift | Designed |
 | 4.1.13 Most suitable Muhafiz recommendation | Ranking by service match, area, rating and availability; explainable, no black-box scoring | Designed |
 | 4.1.14 Live surveillance | See 4.1.7 | Designed |
-| 4.1.15 Online status | Shift status timeline on the booking (requested → accepted → in progress → completed) | DB **Built** (`transition_appointment()`) |
+| 4.1.15 Online status | Shift status on the booking (requested → accepted → in progress → completed) | **Built** (status shown to client and worker) |
 | 4.1.16 Recording the session | Recording only with all-party consent, stored privately, 30-day retention, deletion on request | Designed (`recordings` reserved) |
 | 4.1.17 Performance | Measurable targets instead of "Firebase is reliable": see NFRs in [requirements.md](requirements.md) | Designed |
 | 4.1.18 Extensibility | Additive migrations, modular slices, documented ADRs | **Built** (migration structure) |
@@ -47,7 +47,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | 4.7.4 | Browse the categories | Public catalogue: 4 categories | **Built** (`/services`) |
 | 4.7.5 | Browse the subcategories | 15 services from the report and PRD | **Built** (`/services`) |
 | 4.7.6 | Search for employees / workers | Public directory of published workers only, private fields hidden (tested) | **Built** (`/services/[slug]`, `/workers/[id]`) |
-| 4.7.7 | Book an appointment | Client books only for themselves with published workers; guarded status changes (tested) | DB **Built** |
+| 4.7.7 | Book an appointment | Client requests a time window; worker accepts, declines with a reason, starts and completes; client can cancel with a reason. Address shown to the worker only while the booking is active | **Built** (`/workers/[id]`, `/dashboard`, `/worker`) |
 | 4.7.8 | Request a permanent staff member | Request → HR proposes candidates → interviews → placement | DB Built (closed until UI ships) |
 | 4.7.9 | Fill the form for a special job | Special-job form triaged by HR | DB Built (closed until UI ships) |
 | 4.7.10 | Online video call | Embedded interview room bound to the booking or application | Designed |

@@ -34,6 +34,14 @@ cd web && npm ci && npm run dev      # http://localhost:3000
 ```
 `supabase/config.toml` already turns on the custom access-token hook (`public.custom_access_token_hook`), which puts the profile's role into the JWT as `user_role`. Without it RLS treats every signed-in user as role `unknown`.
 
+To log in as a demo worker, set a local password through Supabase Auth's admin API (the service-role key from `supabase status`; never use it in the web app):
+```bash
+curl -X PUT http://127.0.0.1:54321/auth/v1/admin/users/00000000-0000-4000-8000-000000000001 \
+  -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" -H 'Content-Type: application/json' \
+  --data '{"password":"<a local test password>","email_confirm":true}'
+```
+That is `demo.worker1@example.test` (Ayesha). Keep local test logins in `supabase/demo/.demo-login.local`, which git ignores.
+
 Accounts for workers, HR and admin are not created through sign-up (sign-up always makes a client). To try those areas locally, change a test user's role in the local database: `update profiles set role = 'hr' where id = '<user id>';`, then log in again so the token picks it up.
 
 Web checks without the stack: `cd web && npm run typecheck && npm run lint && npm test`.

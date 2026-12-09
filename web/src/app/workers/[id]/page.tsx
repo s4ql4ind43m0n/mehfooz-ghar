@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Stars } from "@/components/stars";
 import { rateUnitLabel } from "@/lib/format";
+import { BookingForm } from "@/components/booking-form";
+import { todayPk } from "@/lib/booking";
+import { roleFromClaims } from "@/lib/roles";
 
 export default async function WorkerProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,6 +13,13 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
   const supabase = await createClient();
   const { data: w } = await supabase.from("worker_public_profiles").select("*").eq("id", id).maybeSingle();
   if (!w) notFound();
+  const [{ data: auth }, { data: services }, { data: cities }] = await Promise.all([
+    supabase.auth.getClaims(),
+    supabase.from("worker_subcategories").select("subcategories(id, name)").eq("worker_id", id),
+    supabase.from("cities").select("id, name").eq("is_launched", true).order("name"),
+  ]);
+  const role = roleFromClaims(auth?.claims as Record<string, unknown> | undefined);
+  const serviceOptions = (services ?? []).flatMap((s) => (Array.isArray(s.subcategories) ? s.subcategories : [s.subcategories])).filter(Boolean) as { id: string; name: string }[];
   const { data: reviews } = await supabase
     .from("reviews").select("id, rating, review_text, created_at").eq("worker_id", id)
     .order("created_at", { ascending: false }).limit(10);
@@ -26,8 +36,20 @@ export default async function WorkerProfile({ params }: { params: Promise<{ id: 
           <div><dt className="text-ink-500">Rate</dt><dd className="font-semibold">PKR {Number(w.rate).toLocaleString("en-PK")} / {rateUnitLabel(w.rate_unit)}</dd></div>
         </dl>
         {w.bio && <p className="mt-4 text-ink-700">{w.bio}</p>}
-        <p className="mt-6 rounded-lg bg-sand p-3 text-sm text-ink-700">Booking opens in the next release.</p>
       </header>
+      <section aria-labelledby="book" className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
+        <h2 id="book" className="font-display text-xl font-bold">Request a booking</h2>
+        {role === "client" ? (
+          <BookingForm workerId={w.id} services={serviceOptions} cities={cities ?? []} minDate={todayPk()} />
+        ) : auth?.claims?.sub ? (
+          <p className="text-sm text-ink-700">Only client accounts can book a Muhafiz.</p>
+        ) : (
+          <p className="text-sm text-ink-700">
+            <Link href={`/sign-in?next=/workers/${w.id}`} className="font-semibold text-primary-700 underline">Log in</Link> or{" "}
+            <Link href="/sign-up" className="font-semibold text-primary-700 underline">create a client account</Link> to book.
+          </p>
+        )}
+      </section>
       <section aria-labelledby="reviews" className="space-y-3">
         <h2 id="reviews" className="font-display text-xl font-bold">Reviews</h2>
         {reviews?.length ? reviews.map((r) => (

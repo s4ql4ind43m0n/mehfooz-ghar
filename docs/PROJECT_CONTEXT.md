@@ -34,8 +34,8 @@ Rules: [product/business-rules.md](product/business-rules.md). Requirements and 
 | Database schema, ERD, data dictionary | Written ([system-design/](system-design/)) |
 | Database migrations + row-level security + auth hook | **Implemented and tested** (35 tests) |
 | Design system, screen specs, clickable prototype | Written ([design/](../design/)); prototype is static HTML |
-| Next.js app: slices 1–2 (auth, catalogue, directory, profiles) | **Built** in `web/`; unit-tested, builds, and checked end to end in a browser against local Supabase |
-| Booking, applications, HR queue, Edge Functions | **Not built**; see [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) |
+| Next.js app: slices 1–3 (auth, catalogue, directory, profiles, booking, reviews) | **Built** in `web/`; unit-tested, builds, and checked end to end in a browser against local Supabase |
+| Applications, HR queue, Edge Functions | **Not built**; see [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md) |
 | Deployment | Not deployed |
 
 Never describe anything in the "Not built" rows as working.

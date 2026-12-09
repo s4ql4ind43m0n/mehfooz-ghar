@@ -10,7 +10,8 @@ Scope comes from the 2023 FYP report ([alignment map](docs/FYP_ALIGNMENT.md)); p
 | Public catalogue and worker directory (report 4.1.4–4.1.5, 4.7.4–4.7.6) | Built (city filter; more filters next) |
 | Worker application form with document upload | Planned |
 | HR review queue, verification records, approve-worker function | Planned |
-| Booking flow and appointment status changes | Planned (database functions done) |
+| Booking flow, status changes and reviews (report 4.7.7, 4.1.6, 4.1.15) | Built |
+| Block starting a shift before its booked date | Planned (found in testing: the database allows it) |
 | Reviews and ratings | Planned (database functions done) |
 | Embedded video calls for interviews (report 4.1.8, 4.7.10) | Planned |
 | Notifications, including job start and end alerts (report 4.1.10–4.1.11) | Planned |
