@@ -1,12 +1,15 @@
 # Setup
 
 ## What runs today
-The database layer: migrations, row-level security, seed data and their tests. The web app is not built yet ([PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) §3).
+- The database layer: migrations, row-level security, the role-claim hook, seed data and their tests.
+- The web app in `web/` (Next.js 15): home, service catalogue, worker directory with a city filter, worker profiles with reviews, client sign-up, log-in and log-out, and a placeholder home for each role. Booking, applications and the HR queue come next ([ROADMAP.md](../ROADMAP.md)).
 
 ## Prerequisites
 - Docker (Desktop or Engine) with Compose v2
 - Python 3.11 or newer
 - `make`
+- Node.js 20 or newer, for the web app
+- About 6 GB of free disk for the Supabase local stack's images
 
 ## From a clean clone
 ```bash
@@ -19,14 +22,20 @@ make db-down  # removes the container and its data
 
 To use another disposable server: `MG_TEST_DATABASE_URL=postgresql://user:pass@host:port/postgres make test`. Never point it at a database you care about: the suite drops its test database.
 
-## With the Supabase CLI (optional)
-The same migrations and seed run unchanged on Supabase's local stack:
+## Running the web app
+The app needs Supabase's auth and REST API, so it runs against the Supabase local stack (Docker):
 ```bash
-supabase init     # once; keeps the existing supabase/migrations
-supabase start
-supabase db reset # applies migrations + seed.sql
+npx supabase@2.33.9 start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,inbucket,postgres-meta,supavisor
+npx supabase@2.33.9 db reset   # applies migrations + seed.sql
+npx supabase@2.33.9 status     # shows the API URL and anon key
+cp web/.env.example web/.env.local   # paste the anon key
+cd web && npm ci && npm run dev      # http://localhost:3000
 ```
-Add the custom access-token hook from [architecture/supabase-plan.md](architecture/supabase-plan.md) before testing the app against it; without it the JWT has no `user_role` and RLS treats signed-in users as role `unknown`.
+`supabase/config.toml` already turns on the custom access-token hook (`public.custom_access_token_hook`), which puts the profile's role into the JWT as `user_role`. Without it RLS treats every signed-in user as role `unknown`.
+
+Accounts for workers, HR and admin are not created through sign-up (sign-up always makes a client). To try those areas locally, change a test user's role in the local database: `update profiles set role = 'hr' where id = '<user id>';`, then log in again so the token picks it up.
+
+Web checks without the stack: `cd web && npm run typecheck && npm run lint && npm test`.
 
 ## Troubleshooting
 | Symptom | Fix |

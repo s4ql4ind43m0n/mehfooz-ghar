@@ -34,9 +34,10 @@ Families looking after elderly, ill or young relatives hire through word of mout
 | Product requirements, business rules, market research | Written: [docs/product/](docs/product/), [docs/requirements.md](docs/requirements.md) |
 | Architecture and 12 ADRs | Written: [docs/architecture/](docs/architecture/) |
 | Database: 30 tables, 2 public views, enums, audit trigger | **Implemented**: [supabase/migrations/](supabase/migrations/) |
-| Row-level security, guarded booking and review functions | **Implemented and tested**: 32 tests in [tests/db/](tests/db/) |
+| Row-level security, role-claim hook, guarded booking and review functions | **Implemented and tested**: 35 tests in [tests/db/](tests/db/) |
 | Design system, screen specs, 23-screen prototype | Written: [design/](design/) |
-| Next.js web app, Edge Functions, deployment | Not built yet: [ROADMAP.md](ROADMAP.md) |
+| Web app: catalogue, worker directory, worker profiles, sign-up and log-in | **Built**: [web/](web/); typecheck, lint, 10 unit tests and a production build pass. Not yet run end to end against the Supabase stack |
+| Booking, worker applications, HR queue, Edge Functions, deployment | Not built yet: [ROADMAP.md](ROADMAP.md) |
 
 ## Architecture
 

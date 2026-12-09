@@ -6,8 +6,8 @@ Scope comes from the 2023 FYP report ([alignment map](docs/FYP_ALIGNMENT.md)); p
 | Slice | Status |
 | --- | --- |
 | Database schema, RLS, seed, tests | **Done** (9 Dec 2026) |
-| Next.js scaffold, Supabase auth, role claim hook | Next |
-| Public catalogue and worker directory | Planned |
+| Next.js scaffold, Supabase auth, role claim hook (report 4.1.1, 4.7.2–4.7.3) | Built |
+| Public catalogue and worker directory (report 4.1.4–4.1.5, 4.7.4–4.7.6) | Built (city filter; more filters next) |
 | Worker application form with document upload | Planned |
 | HR review queue, verification records, approve-worker function | Planned |
 | Booking flow and appointment status changes | Planned (database functions done) |

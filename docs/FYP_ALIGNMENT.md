@@ -8,7 +8,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 
 | Report item | What the report asked for | How the rebuild delivers it better | Where | Status |
 | --- | --- | --- | --- | --- |
-| 4.1.1 Login / sign-up | Separate logins for clients and workers | One sign-in with roles carried in the token and enforced by the database; workers get accounts only after HR approval; password reset | [ADR-06](architecture/tech-stack-decision.md), `profiles` + RLS | DB **Built**, UI Designed |
+| 4.1.1 Login / sign-up | Separate logins for clients and workers | One sign-in with roles carried in the token and enforced by the database; workers get accounts only after HR approval; password reset | [ADR-06](architecture/tech-stack-decision.md), `profiles` + RLS, `web/src/app/sign-in` | **Built** (client sign-up, log-in, role routing) |
 | 4.1.2 Muhafiz jobs | Apply for jobs in several categories with documents | Multi-step application with CNIC, certificates and photo, tracked through review states | `worker_applications`, `application_documents` | DB **Built**, UI Designed |
 | 4.1.3 Muhafiz for particular jobs | Apply for a specific job of one's choice | Special-job applications linked to a specific request | `special_job_applications` | DB Built (closed until UI ships), UI Designed |
 | 4.1.4 Request a Muhafiz | Suggest the most suitable worker by area and need | Directory filtered by service, city and area; ranking by rating and fit; permanent-staff requests with HR-proposed candidates | `worker_public_profiles`, `permanent_staff_requests` | DB **Built**, UI Designed |
@@ -43,10 +43,10 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | --- | --- | --- | --- |
 | 4.7.1 | Apply as a Muhafiz | Public application, no account until approved; can't self-approve (tested) | DB **Built** |
 | 4.7.2 | Apply as a client | Self sign-up creates a client profile; metadata can't raise the role (tested) | DB **Built** |
-| 4.7.3 | Login | Email + password with role claim | Planned |
-| 4.7.4 | Browse the categories | Public catalogue: 4 categories | **Built** (seed + RLS) |
-| 4.7.5 | Browse the subcategories | 15 services from the report and PRD | **Built** (seed + RLS) |
-| 4.7.6 | Search for employees / workers | Public directory of published workers only, private fields hidden (tested) | DB **Built** |
+| 4.7.3 | Login | Email + password with role claim | **Built** |
+| 4.7.4 | Browse the categories | Public catalogue: 4 categories | **Built** (`/services`) |
+| 4.7.5 | Browse the subcategories | 15 services from the report and PRD | **Built** (`/services`) |
+| 4.7.6 | Search for employees / workers | Public directory of published workers only, private fields hidden (tested) | **Built** (`/services/[slug]`, `/workers/[id]`) |
 | 4.7.7 | Book an appointment | Client books only for themselves with published workers; guarded status changes (tested) | DB **Built** |
 | 4.7.8 | Request a permanent staff member | Request → HR proposes candidates → interviews → placement | DB Built (closed until UI ships) |
 | 4.7.9 | Fill the form for a special job | Special-job form triaged by HR | DB Built (closed until UI ships) |
