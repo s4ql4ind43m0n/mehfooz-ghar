@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { submitApplication } from "@/app/apply/actions";
 import { Field, FormError } from "./field";
+import { DocumentUpload, type Uploaded } from "./document-upload";
+import type { DocType } from "@/lib/documents";
 
 type Service = { id: string; name: string; family: "healthcare" | "domestic_office" };
 
@@ -10,11 +12,18 @@ export function ApplyForm({ cities, services, maxDob }: { cities: { id: string; 
   const [state, action, pending] = useActionState(submitApplication, undefined);
   const v = state?.values;
   const [family, setFamily] = useState<string>(v?.family ?? "");
+  // Kept outside the form's key so uploads survive a failed submit.
+  const [docs, setDocs] = useState<Partial<Record<DocType, Uploaded>>>({});
+  const setDoc = (type: DocType) => (doc: Uploaded | null) =>
+    setDocs((d) => { const next = { ...d }; if (doc) next[type] = doc; else delete next[type]; return next; });
+  const documents = JSON.stringify(Object.values(docs).map(({ doc_type, path }) => ({ doc_type, path })));
   const chosen = new Set((v?.services ?? "").split(",").filter(Boolean));
   const err = (n: string) => state?.fieldErrors?.[n]?.[0];
 
   return (
-    <form action={action} noValidate className="space-y-6" key={JSON.stringify(v ?? {})}>
+    <form action={action} noValidate className="space-y-6">
+      <input type="hidden" name="documents" value={documents} />
+      <div className="space-y-6" key={JSON.stringify(v ?? {})}>
       <FormError state={state} />
       <fieldset className="grid gap-4 rounded-2xl bg-white p-6 shadow-sm sm:grid-cols-2">
         <legend className="mb-2 font-display text-lg font-bold">About you</legend>
@@ -86,13 +95,25 @@ export function ApplyForm({ cities, services, maxDob }: { cities: { id: string; 
         <Field state={state} name="coverNote" label="Tell HR about your experience (optional)">{(p) => <textarea {...p} rows={4} />}</Field>
       </fieldset>
 
+      </div>
+      <fieldset className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+        <legend className="mb-2 font-display text-lg font-bold">Documents</legend>
+        <p className="text-sm text-ink-700">JPG, PNG, WebP or PDF, up to 5 MB each. Only our HR team can see them.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <DocumentUpload type="cnic_front" required onChange={setDoc("cnic_front")} />
+          <DocumentUpload type="cnic_back" required onChange={setDoc("cnic_back")} />
+          <DocumentUpload type="selfie" onChange={setDoc("selfie")} />
+          <DocumentUpload type="certificate" onChange={setDoc("certificate")} />
+        </div>
+        {err("documents") && <span role="alert" className="block text-sm text-critical">{err("documents")}</span>}
+      </fieldset>
+
       <div className="space-y-3 rounded-2xl bg-white p-6 shadow-sm text-sm">
         <label className="flex items-start gap-2">
           <input type="checkbox" name="consent" className="mt-1" defaultChecked={v?.consent === "on"} />
           <span>I agree that Mehfooz Ghar HR may check my CNIC with NADRA, contact my references and interview me. My CNIC and phone number are never shown to clients.</span>
         </label>
         {err("consent") && <span className="block text-critical">{err("consent")}</span>}
-        <p className="text-ink-500">HR will ask for photos of your CNIC and certificates when they contact you.</p>
         <button disabled={pending} className="rounded-lg bg-primary-700 px-5 py-2.5 font-semibold text-white disabled:opacity-60">
           {pending ? "Submitting…" : "Submit application"}
         </button>

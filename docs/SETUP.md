@@ -25,13 +25,23 @@ To use another disposable server: `MG_TEST_DATABASE_URL=postgresql://user:pass@h
 ## Running the web app
 The app needs Supabase's auth and REST API, so it runs against the Supabase local stack (Docker):
 ```bash
-npx supabase@2.33.9 start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,inbucket,postgres-meta,supavisor
+npx supabase@2.33.9 start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,mailpit,postgres-meta,supavisor
 npx supabase@2.33.9 db reset   # applies migrations + seed.sql
 npx supabase@2.33.9 status     # shows the API URL and anon key
-docker exec -i supabase_db_mehfooz-ghar psql -U postgres < supabase/demo/demo_data.sql   # optional: 6 synthetic workers with reviews
+supabase/demo/load.sh   # optional: synthetic demo data (see below)
 cp web/.env.example web/.env.local   # paste the anon key
 cd web && npm ci && npm run dev      # http://localhost:3000
 ```
+Demo data (`supabase/demo/load.sh`) is entirely synthetic and only runs against a local stack. It loads:
+- 16 published workers, at least one per service, with reviews;
+- worker applications in every state (new, in review, approved, rejected) with checks and sample document images marked "SAMPLE";
+- bookings in every status;
+- a demo HR account, `demo.hr@example.test`.
+
+Demo accounts have no password; set one with the admin API below.
+
+Storage must be running (it is not excluded above): applicant documents go to the private `application-docs` bucket.
+
 `supabase/config.toml` already turns on the custom access-token hook (`public.custom_access_token_hook`), which puts the profile's role into the JWT as `user_role`. Without it RLS treats every signed-in user as role `unknown`.
 
 To log in as a demo worker, set a local password through Supabase Auth's admin API (the service-role key from `supabase status`; never use it in the web app):
@@ -40,7 +50,7 @@ curl -X PUT http://127.0.0.1:54321/auth/v1/admin/users/00000000-0000-4000-8000-0
   -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" -H 'Content-Type: application/json' \
   --data '{"password":"<a local test password>","email_confirm":true}'
 ```
-That is `demo.worker1@example.test` (Ayesha). Keep local test logins in `supabase/demo/.demo-login.local`, which git ignores.
+That is `demo.worker1@example.test` (Ayesha); the demo HR user is `00000000-0000-4000-8000-0000000000d1`. Keep local test logins in `supabase/demo/.demo-login.local`, which git ignores.
 
 Accounts for workers, HR and admin are not created through sign-up (sign-up always makes a client). To try those areas locally, change a test user's role in the local database: `update profiles set role = 'hr' where id = '<user id>';`, then log in again so the token picks it up.
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { todayPk } from "./booking";
+import { documentsSchema } from "./documents";
 
 const optionalNumber = (max: number) =>
   z.union([z.literal(""), z.coerce.number().min(0).max(max)]).optional().transform((v) => (v === "" || v === undefined ? null : v));
@@ -27,6 +28,7 @@ export const applicationSchema = z.object({
     expectedRate: optionalNumber(1_000_000),
     expectedRateUnit: z.enum(["hourly", "per_shift", "monthly"]).optional(),
     coverNote: z.string().trim().max(1000).optional(),
+    documents: documentsSchema,
     consent: z.literal("on", { errorMap: () => ({ message: "You need to agree before applying." }) }),
   });
 

@@ -14,6 +14,10 @@ const valid = {
   yearsExperience: "3",
   expectedRate: "",
   consent: "on",
+  documents: JSON.stringify([
+    { doc_type: "cnic_front", path: "pending/00000000-0000-4000-8000-000000000001/cnic_front.jpg" },
+    { doc_type: "cnic_back", path: "pending/00000000-0000-4000-8000-000000000002/cnic_back.jpg" },
+  ]),
 };
 
 describe("applicationSchema", () => {

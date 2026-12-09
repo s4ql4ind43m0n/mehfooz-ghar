@@ -4,8 +4,21 @@ import uuid
 import psycopg
 import pytest
 
+import json
+
 APPLY = """select submit_worker_application(%(name)s, %(cnic)s, %(phone)s, %(email)s, 'female', %(dob)s,
-            %(city)s, 'healthcare', %(subs)s::uuid[], 3, 1500, 'hourly', 'Synthetic cover note')"""
+            %(city)s, 'healthcare', %(subs)s::uuid[], %(docs)s::jsonb, 3, 1500, 'hourly', 'Synthetic cover note')"""
+
+
+def upload(superuser, *doc_types, folder=None):
+    """Simulate files uploaded to the private bucket; returns the documents list for the application."""
+    folder = folder or uuid.uuid4()
+    docs = []
+    for t in doc_types:
+        path = f"pending/{folder}/{t}.jpg"
+        superuser.execute("insert into storage.objects (bucket_id, name) values ('application-docs', %s)", (path,))
+        docs.append({"doc_type": t, "path": path})
+    return docs
 
 
 @pytest.fixture
@@ -16,6 +29,9 @@ def apply(world, superuser):
         args = {"name": "Synthetic Applicant", "cnic": "00000-0000000-1", "phone": "0300-0000001",
                 "email": f"applicant-{uuid.uuid4().hex[:8]}@example.test", "dob": "1995-01-01",
                 "city": world["lahore"], "subs": [caregiver]} | over
+        if "docs" not in args:
+            args["docs"] = upload(superuser, "cnic_front", "cnic_back")
+        args["docs"] = json.dumps(args["docs"])
         world["as"][actor].run(APPLY, args)
         return superuser.execute("select id from worker_applications where email = %s", (args["email"],)).fetchone()[0], args["email"]
     return _apply
@@ -135,3 +151,46 @@ def test_hr_actions_are_audited(world, apply, superuser):
     assert {"start_review", "approve_worker"} <= set(actions)
     assert world["as"]["client"].run("select count(*) from admin_actions")[0][0] == 0
     assert world["as"]["client"].run("select count(*) from verifications")[0][0] == 0
+
+
+# ------------------------------------------------------------------ documents
+
+def test_documents_are_attached_and_cnic_is_required(world, apply, superuser):
+    app, _ = apply(docs=upload(superuser, "cnic_front", "cnic_back", "certificate"))
+    assert superuser.execute("select count(*) from application_documents where application_id = %s", (app,)).fetchone()[0] == 3
+    with pytest.raises(psycopg.errors.InvalidParameterValue, match="CNIC"):
+        apply(docs=upload(superuser, "cnic_front"))
+
+
+def test_documents_must_exist_match_their_type_and_be_unclaimed(world, apply, superuser):
+    folder = uuid.uuid4()
+    with pytest.raises(psycopg.errors.InvalidParameterValue, match="not uploaded"):
+        apply(docs=[{"doc_type": "cnic_front", "path": f"pending/{folder}/cnic_front.jpg"},
+                    {"doc_type": "cnic_back", "path": f"pending/{folder}/cnic_back.jpg"}])
+    with pytest.raises(psycopg.errors.InvalidParameterValue, match="match"):
+        docs = upload(superuser, "cnic_front", "cnic_back")
+        docs[0]["doc_type"] = "selfie"
+        apply(docs=docs)
+    docs = upload(superuser, "cnic_front", "cnic_back")
+    apply(docs=docs)
+    with pytest.raises(psycopg.errors.InvalidParameterValue, match="already attached"):
+        apply(docs=docs)
+
+
+def test_upload_policy_is_write_only_for_applicants(world):
+    anon = world["as"]["anon"]
+    folder = uuid.uuid4()
+    assert anon.run("insert into storage.objects (bucket_id, name) values ('application-docs', %s)",
+                    (f"pending/{folder}/cnic_front.jpg",)) == 1
+    for bad in (f"pending/{folder}/passport.jpg", f"other/{folder}/cnic_front.jpg", f"pending/{folder}/cnic_front.exe"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            anon.run("insert into storage.objects (bucket_id, name) values ('application-docs', %s)", (bad,))
+    assert anon.run("select count(*) from storage.objects")[0][0] == 0
+    assert world["as"]["client"].run("select count(*) from storage.objects")[0][0] == 0
+    assert world["as"]["hr"].run("select count(*) from storage.objects")[0][0] >= 1
+
+
+def test_only_hr_reads_document_records(world, apply, superuser):
+    apply()
+    assert world["as"]["hr"].run("select count(*) from application_documents")[0][0] >= 2
+    assert world["as"]["client"].run("select count(*) from application_documents")[0][0] == 0

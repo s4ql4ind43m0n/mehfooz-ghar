@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { APP_STATUS_LABEL, CHECK_LABEL } from "@/lib/applications";
 import { Activate, Decide, RecordCheck, StartReview } from "@/components/hr-review";
 import { rateUnitLabel } from "@/lib/format";
+import { DOC_LABEL } from "@/lib/documents";
 
 export const metadata = { title: "Review application | Mehfooz Ghar" };
 
@@ -23,6 +24,12 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
     supabase.from("worker_profiles").select("id").eq("application_id", id).maybeSingle(),
     a.email ? supabase.from("profiles").select("id, role").eq("email", a.email).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  // Short-lived links, signed with HR's own session so Storage policies apply.
+  const { data: docRows } = await supabase.from("application_documents").select("id, doc_type, storage_path, uploaded_at").eq("application_id", id).order("uploaded_at");
+  const docs = await Promise.all((docRows ?? []).map(async (d) => {
+    const { data } = await supabase.storage.from("application-docs").createSignedUrl(d.storage_path, 300);
+    return { ...d, url: data?.signedUrl ?? null, isPdf: d.storage_path.endsWith(".pdf") };
+  }));
   const passed = (m: (x: string) => boolean) => (checks ?? []).some((c) => c.result === "pass" && m(c.method));
   const canApprove = passed((m) => IDENTITY.includes(m)) && passed((m) => m === "hr_interview");
   const one = <T,>(x: T | T[]) => (Array.isArray(x) ? x[0] : x);
@@ -52,6 +59,30 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
         </dl>
         {a.cover_note && <p className="rounded-lg bg-sand p-3 text-sm text-ink-700">{a.cover_note}</p>}
         {a.rejection_reason && <p className="text-sm text-critical">Rejected: {a.rejection_reason}</p>}
+      </section>
+
+      <section className={card} aria-labelledby="documents">
+        <h2 id="documents" className="font-display text-xl font-bold">Documents</h2>
+        {docs.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {docs.map((d) => (
+              <li key={d.id} className="rounded-lg border border-ink-300 p-2 text-sm">
+                <p className="mb-2 font-semibold">{DOC_LABEL[d.doc_type] ?? d.doc_type}</p>
+                {d.url ? (
+                  <a href={d.url} target="_blank" rel="noopener noreferrer" className="block">
+                    {d.isPdf ? (
+                      <span className="block rounded bg-sand p-6 text-center text-ink-700">PDF: open</span>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimisable
+                      <img src={d.url} alt={`${DOC_LABEL[d.doc_type]} uploaded by the applicant`} className="h-32 w-full rounded bg-sand object-contain" />
+                    )}
+                  </a>
+                ) : <span className="text-critical">File missing</span>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-ink-500">No documents uploaded.</p>}
+        <p className="text-xs text-ink-500">Links expire after 5 minutes. Reload the page for fresh ones. Checking a document here is a &quot;document reviewed&quot; check, not government verification (BR-025).</p>
       </section>
 
       <section className={card} aria-labelledby="checks">
