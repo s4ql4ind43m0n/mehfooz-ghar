@@ -86,7 +86,7 @@ Full history: [docs/ORIGINAL_PROJECT.md](docs/ORIGINAL_PROJECT.md). Reconstructi
 
 ## For AI coding agents
 
-Start with [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md)), then [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). The next build phase is specified in [docs/IMPLEMENTATION_PROMPT.md](docs/IMPLEMENTATION_PROMPT.md).
+Start with [AGENTS.md](AGENTS.md), then [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). The next build phase is specified in [docs/IMPLEMENTATION_PROMPT.md](docs/IMPLEMENTATION_PROMPT.md).
 
 ## Author
 
