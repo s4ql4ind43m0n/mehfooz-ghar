@@ -36,10 +36,10 @@ export const reviewSchema = z.object({
 type Action = { to: BookingStatus; label: string; needsReason?: boolean };
 
 /** Buttons each side may see. The database (transition_appointment) is the authority; this mirrors it for the UI. */
-export function actionsFor(side: "client" | "worker", status: BookingStatus): Action[] {
+export function actionsFor(side: "client" | "worker", status: BookingStatus, bookedDate?: string, today = todayPk()): Action[] {
   if (side === "worker") {
     if (status === "requested") return [{ to: "accepted", label: "Accept" }, { to: "rejected", label: "Decline", needsReason: true }];
-    if (status === "accepted") return [{ to: "in_progress", label: "Start shift" }];
+    if (status === "accepted") return bookedDate && today < bookedDate ? [] : [{ to: "in_progress", label: "Start shift" }];
     if (status === "in_progress") return [{ to: "completed", label: "Mark completed" }];
     return [];
   }

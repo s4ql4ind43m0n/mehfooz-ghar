@@ -45,3 +45,11 @@ describe("actionsFor", () => {
     expect(actionsFor("client", "requested")[0].needsReason).toBe(true);
   });
 });
+
+describe("start shift timing", () => {
+  it("offers Start shift only on or after the booked date", () => {
+    expect(actionsFor("worker", "accepted", "2026-12-12", "2026-12-11")).toEqual([]);
+    expect(actionsFor("worker", "accepted", "2026-12-12", "2026-12-12").map((a) => a.to)).toEqual(["in_progress"]);
+    expect(actionsFor("worker", "accepted", "2026-12-12", "2026-12-13").map((a) => a.to)).toEqual(["in_progress"]);
+  });
+});

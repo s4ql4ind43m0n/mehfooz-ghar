@@ -5,10 +5,10 @@ import { review, transition } from "@/app/bookings/actions";
 import { actionsFor, type BookingStatus } from "@/lib/booking";
 import { Field, FormError } from "./field";
 
-export function TransitionButtons({ id, side, status }: { id: string; side: "client" | "worker"; status: BookingStatus }) {
+export function TransitionButtons({ id, side, status, bookedDate }: { id: string; side: "client" | "worker"; status: BookingStatus; bookedDate: string }) {
   const [state, action, pending] = useActionState(transition, undefined);
   const [reasonFor, setReasonFor] = useState<BookingStatus | null>(null);
-  const actions = actionsFor(side, status);
+  const actions = actionsFor(side, status, bookedDate);
   if (!actions.length) return null;
   return (
     <div className="mt-3 space-y-2">

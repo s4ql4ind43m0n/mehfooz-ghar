@@ -137,14 +137,14 @@ def world(superuser, make_actor):
 @pytest.fixture
 def book(world):
     """Create an appointment as the first client; returns its id."""
-    def _book(worker_key="worker", client_key="client"):
+    def _book(worker_key="worker", client_key="client", days_ahead=0):
         return world["as"][client_key].run(
             """insert into appointments (client_id, worker_id, subcategory_id, patient_name,
                    service_address, service_city_id, requested_date,
                    requested_window_start, requested_window_end)
                values (%s, %s, %s, 'Synthetic Patient', '1 Example Road', %s,
-                       current_date + 3, '09:00', '13:00')
+                       (now() at time zone 'Asia/Karachi')::date + %s, '09:00', '13:00')
                returning id""",
-            (world["ids"][client_key], world["ids"][worker_key], world["caregiver"], world["lahore"]),
+            (world["ids"][client_key], world["ids"][worker_key], world["caregiver"], world["lahore"], days_ahead),
         )[0][0]
     return _book

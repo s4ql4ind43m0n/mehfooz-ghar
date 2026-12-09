@@ -1,4 +1,4 @@
-import { STATUS_LABEL, type BookingStatus } from "@/lib/booking";
+import { STATUS_LABEL, todayPk, type BookingStatus } from "@/lib/booking";
 import { ReviewForm, TransitionButtons } from "./booking-actions";
 
 export type BookingRow = {
@@ -46,7 +46,10 @@ export function BookingList({ rows, side, empty }: { rows: BookingRow[]; side: "
           {(b.rejection_reason || b.cancellation_reason) && (
             <p className="mt-2 text-sm text-ink-500">Reason: {b.rejection_reason ?? b.cancellation_reason}</p>
           )}
-          <TransitionButtons id={b.id} side={side} status={b.status} />
+          {side === "worker" && b.status === "accepted" && todayPk() < b.requested_date && (
+            <p className="mt-3 text-sm text-ink-500">You can start this shift on {new Date(`${b.requested_date}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}.</p>
+          )}
+          <TransitionButtons id={b.id} side={side} status={b.status} bookedDate={b.requested_date} />
           {side === "client" && b.status === "completed" && <ReviewForm appointmentId={b.id} />}
         </li>
       ))}
