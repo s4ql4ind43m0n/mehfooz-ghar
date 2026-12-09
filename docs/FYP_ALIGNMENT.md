@@ -9,7 +9,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 | Report item | What the report asked for | How the rebuild delivers it better | Where | Status |
 | --- | --- | --- | --- | --- |
 | 4.1.1 Login / sign-up | Separate logins for clients and workers | One sign-in with roles carried in the token and enforced by the database; workers get accounts only after HR approval; password reset | [ADR-06](architecture/tech-stack-decision.md), `profiles` + RLS, `web/src/app/sign-in` | **Built** (client sign-up, log-in, role routing) |
-| 4.1.2 Muhafiz jobs | Apply for jobs in several categories with documents | Multi-step application with CNIC, certificates and photo, tracked through review states | `worker_applications`, `application_documents` | DB **Built**, UI Designed |
+| 4.1.2 Muhafiz jobs | Apply for jobs in several categories with documents | Public application with services from one family, validated CNIC and phone, consent; HR records identity and interview checks (immutable, audited), approves or rejects with a reason, then activates the account | `/apply`, `/hr`, `submit_worker_application()`, `decide_application()`, `activate_worker()` | **Built** (document upload Planned) |
 | 4.1.3 Muhafiz for particular jobs | Apply for a specific job of one's choice | Special-job applications linked to a specific request | `special_job_applications` | DB Built (closed until UI ships), UI Designed |
 | 4.1.4 Request a Muhafiz | Suggest the most suitable worker by area and need | Directory filtered by service, city and area; ranking by rating and fit; permanent-staff requests with HR-proposed candidates | `worker_public_profiles`, `permanent_staff_requests` | DB **Built**, UI Designed |
 | 4.1.5 Filter available Muhafiz | Filter by the customer's criteria | Filters for service, area, gender, rating, availability | [screen-specs](../design/screen-specs.md) | Designed |
@@ -41,7 +41,7 @@ Status key: **Built** (code + tests in this repository) · **Designed** (specifi
 
 | # | Report use case | Rebuild | Status |
 | --- | --- | --- | --- |
-| 4.7.1 | Apply as a Muhafiz | Public application, no account until approved; can't self-approve (tested) | DB **Built** |
+| 4.7.1 | Apply as a Muhafiz | Public application, no account until approved; approval needs a passed identity check and HR interview; HR activates the account (tested) | **Built** (`/apply`, `/hr/applications/[id]`) |
 | 4.7.2 | Apply as a client | Self sign-up creates a client profile; metadata can't raise the role (tested) | DB **Built** |
 | 4.7.3 | Login | Email + password with role claim | **Built** |
 | 4.7.4 | Browse the categories | Public catalogue: 4 categories | **Built** (`/services`) |

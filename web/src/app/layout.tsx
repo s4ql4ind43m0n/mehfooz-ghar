@@ -30,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3" aria-label="Main">
             <Link href="/" className="font-display text-lg font-bold text-primary-900">Mehfooz Ghar</Link>
             <Link href="/services" className="text-sm text-ink-700 hover:text-primary-700">Services</Link>
+            <Link href="/apply" className="text-sm text-ink-700 hover:text-primary-700">Work with us</Link>
             <div className="ml-auto flex items-center gap-3">
               {claims?.sub ? (
                 <>

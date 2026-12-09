@@ -1,4 +1,5 @@
 export function Stars({ value, count }: { value: number; count?: number }) {
+  if (count === 0) return <span className="text-sm text-ink-500">New: no reviews yet</span>;
   const rounded = Math.round(value);
   return (
     <span className="flex items-center gap-1 text-sm" aria-label={`Rated ${value.toFixed(1)} out of 5${count !== undefined ? `, ${count} reviews` : ""}`}>

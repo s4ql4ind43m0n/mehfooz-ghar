@@ -13,7 +13,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         { name: "email", label: "Email", type: "email", autoComplete: "email" },
         { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
       ]} />
-      <p className="text-sm text-ink-700">New here? <Link href="/sign-up" className="text-primary-700 underline">Create a client account</Link>. Workers join through an application reviewed by HR.</p>
+      <p className="text-sm text-ink-700">New here? <Link href="/sign-up" className="text-primary-700 underline">Create a client account</Link>. Workers join through an <Link href="/apply" className="text-primary-700 underline">application reviewed by HR</Link>.</p>
     </div>
   );
 }

@@ -49,15 +49,14 @@ def test_public_directory_lists_only_published_workers_without_private_fields(wo
     assert not exposed & {"cnic_number", "phone", "email", "date_of_birth", "application_id", "suspended_reason"}
 
 
-def test_anon_can_apply_but_not_self_approve_or_read_back(world):
+def test_anon_cannot_insert_applications_directly_or_read_back(world):
+    # Applying goes through submit_worker_application() (see test_worker_applications.py).
     anon, lahore = world["as"]["anon"], world["lahore"]
-    insert = """insert into worker_applications (full_name, cnic_number, phone, gender, date_of_birth,
-                    city_id, desired_service_family, status)
-                values ('Synthetic Applicant', '00000-0000000-1', '03000000001', 'male', '1990-05-05',
-                        %s, 'healthcare', %s)"""
-    assert anon.run(insert, (lahore, "pending_review")) == 1
     with pytest.raises(DENIED):
-        anon.run(insert, (lahore, "approved"))
+        anon.run("""insert into worker_applications (full_name, cnic_number, phone, gender, date_of_birth,
+                        city_id, desired_service_family, status)
+                    values ('Synthetic Applicant', '00000-0000000-1', '03000000001', 'male', '1990-05-05',
+                            %s, 'healthcare', 'approved')""", (lahore,))
     with pytest.raises(DENIED):
         anon.run("select * from worker_applications")
 

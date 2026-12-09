@@ -8,8 +8,9 @@ Scope comes from the 2023 FYP report ([alignment map](docs/FYP_ALIGNMENT.md)); p
 | Database schema, RLS, seed, tests | **Done** (9 Dec 2026) |
 | Next.js scaffold, Supabase auth, role claim hook (report 4.1.1, 4.7.2–4.7.3) | Built |
 | Public catalogue and worker directory (report 4.1.4–4.1.5, 4.7.4–4.7.6) | Built (city filter; more filters next) |
-| Worker application form with document upload | Planned |
-| HR review queue, verification records, approve-worker function | Planned |
+| Worker application form (report 4.7.1, 4.1.2) | Built |
+| Document upload for applications (CNIC photos, certificates) | Planned (needs Supabase Storage) |
+| HR review queue, verification records, approve and activate (BR-023 to BR-031) | Built |
 | Booking flow, status changes and reviews (report 4.7.7, 4.1.6, 4.1.15) | Built |
 | Block starting a shift before its booked date (Pakistan time) | Built |
 | Reviews and ratings | Planned (database functions done) |
